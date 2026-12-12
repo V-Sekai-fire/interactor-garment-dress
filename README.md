@@ -53,6 +53,17 @@ the fit. `godot/shots.gd` renders a body wearing its dress, and
 model, EditScore style (semantic consistency and perceptual quality, 0 to 10,
 with the defects it sees).
 
+## Garment taxonomy
+
+`taxonomy/make_taxonomy.py` builds `taxonomy/taxonomy.json` from 3d-character-poseswap's garment index (1,407 outfit
+descriptions in an 86-word vocabulary): each item gets its facet, Fashionpedia class, body region, AUX class and
+motion prior (as repository-aux-part-rigging maps them) and the sinew-mocap/measure fields a garment there is sized
+from, with the fields measure_guest does not yet settle listed as gaps. `taxonomy/label_parts.py` adds what the text
+does not say, with the local vision model: each item described in measure's own fields (the girths it goes round
+and its ease over each, the line its top sits at, its hem as a fraction of `height`, its sleeve end as a fraction
+of `arm_length`), checked against the index text with a mismatched-text control. The images are third-party and
+are read locally only.
+
 ## Gates
 
 | Gate | Script | Planted control |

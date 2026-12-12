@@ -1,0 +1,1964 @@
+{
+ "source": "3d-character-poseswap garments/data/garment.json (1,407 outfit descriptions; the images are third-party and not used or copied here)",
+ "records": 1407,
+ "vocabulary": 86,
+ "facets": {
+  "colour": [
+   "beige",
+   "black",
+   "blue",
+   "brown",
+   "burgundy",
+   "cream",
+   "gold",
+   "green",
+   "grey",
+   "ivory",
+   "khaki",
+   "lavender",
+   "mint",
+   "navy",
+   "olive",
+   "orange",
+   "pink",
+   "purple",
+   "red",
+   "silver",
+   "white",
+   "yellow"
+  ],
+  "detail": [
+   "floral",
+   "frill",
+   "pleated",
+   "polka-dot",
+   "ribbon"
+  ],
+  "item": [
+   "apron",
+   "bag",
+   "beanie",
+   "belt",
+   "beret",
+   "blouse",
+   "boots",
+   "bra",
+   "briefs",
+   "camisole",
+   "cardigan",
+   "choker",
+   "coat",
+   "corset",
+   "dress",
+   "gloves",
+   "hat",
+   "headband",
+   "heels",
+   "hoodie",
+   "jacket",
+   "jeans",
+   "loafers",
+   "muffler",
+   "necklace",
+   "pants",
+   "pumps",
+   "robe",
+   "sandals",
+   "scarf",
+   "shirt",
+   "shorts",
+   "skirt",
+   "sneakers",
+   "socks",
+   "stockings",
+   "sunglasses",
+   "sweater",
+   "swimsuit",
+   "tights",
+   "tote",
+   "turtleneck",
+   "vest"
+  ],
+  "length": [
+   "maxi",
+   "midi",
+   "mini"
+  ],
+  "material": [
+   "chiffon",
+   "corduroy",
+   "denim",
+   "fur",
+   "knit",
+   "lace",
+   "leather",
+   "mesh",
+   "satin",
+   "suede",
+   "tulle",
+   "velvet",
+   "wool"
+  ]
+ },
+ "tree": {
+  "arms and hands": {
+   "Fitted": [
+    "gloves"
+   ]
+  },
+  "head": {
+   "Accessory": [
+    "hat",
+    "headband",
+    "sunglasses",
+    "beret",
+    "beanie"
+   ]
+  },
+  "legs and feet": {
+   "Fitted": [
+    "boots",
+    "socks",
+    "sandals",
+    "stockings",
+    "tights",
+    "heels",
+    "sneakers",
+    "loafers",
+    "pumps"
+   ]
+  },
+  "lowerbody": {
+   "Skirt": [
+    "skirt"
+   ],
+   "Fitted": [
+    "pants",
+    "shorts",
+    "briefs",
+    "jeans"
+   ]
+  },
+  "neck": {
+   "Accessory": [
+    "necklace",
+    "choker",
+    "scarf",
+    "muffler"
+   ]
+  },
+  "others": {
+   "Accessory": [
+    "bag",
+    "tote"
+   ]
+  },
+  "upperbody": {
+   "Fitted": [
+    "camisole",
+    "cardigan",
+    "jacket",
+    "shirt",
+    "bra",
+    "blouse",
+    "corset",
+    "turtleneck",
+    "sweater",
+    "vest",
+    "hoodie"
+   ]
+  },
+  "waist": {
+   "Accessory": [
+    "belt"
+   ]
+  },
+  "wholebody": {
+   "Fitted": [
+    "dress",
+    "coat",
+    "robe",
+    "swimsuit"
+   ],
+   "Cape": [
+    "apron"
+   ]
+  }
+ },
+ "items": {
+  "bag": {
+   "count": 677,
+   "fashionpedia": "bag, wallet",
+   "region": "others",
+   "aux": "Accessory",
+   "motion": "rigid",
+   "measure_fields": [],
+   "gaps": [],
+   "worn_with": [
+    "boots",
+    "skirt",
+    "sandals",
+    "dress",
+    "socks"
+   ],
+   "lengths": {
+    "mini": 112
+   },
+   "materials": {
+    "leather": 137,
+    "suede": 7,
+    "fur": 7,
+    "mesh": 5
+   },
+   "details": {
+    "ribbon": 52,
+    "pleated": 2
+   }
+  },
+  "skirt": {
+   "count": 470,
+   "fashionpedia": "skirt",
+   "region": "lowerbody",
+   "aux": "Skirt",
+   "motion": "soft",
+   "measure_fields": [
+    "waist",
+    "hips",
+    "hip_back_width",
+    "waist_back_width",
+    "bum_points",
+    "leg_circ",
+    "crotch_hip_diff",
+    "hip_inclination",
+    "waist_line",
+    "hips_line"
+   ],
+   "gaps": [
+    "leg_circ",
+    "waist_line",
+    "hips_line"
+   ],
+   "worn_with": [
+    "bag",
+    "boots",
+    "socks",
+    "sandals",
+    "tights"
+   ],
+   "lengths": {
+    "mini": 262,
+    "midi": 58,
+    "maxi": 10
+   },
+   "materials": {
+    "knit": 146,
+    "leather": 38,
+    "denim": 32,
+    "lace": 24
+   },
+   "details": {
+    "pleated": 114,
+    "ribbon": 43,
+    "frill": 29,
+    "polka-dot": 9
+   }
+  },
+  "dress": {
+   "count": 393,
+   "fashionpedia": "dress",
+   "region": "wholebody",
+   "aux": "Fitted",
+   "motion": "measure",
+   "measure_fields": [
+    "arm_length",
+    "arm_pose_angle",
+    "armscye_depth",
+    "back_width",
+    "bum_points",
+    "bust",
+    "bust_line",
+    "bust_points",
+    "crotch_hip_diff",
+    "height",
+    "hip_back_width",
+    "hip_inclination",
+    "hips",
+    "hips_line",
+    "leg_circ",
+    "neck_w",
+    "shoulder_incl",
+    "shoulder_w",
+    "underbust",
+    "vert_bust_line",
+    "waist",
+    "waist_back_width",
+    "waist_line",
+    "waist_over_bust_line"
+   ],
+   "gaps": [
+    "bust_line",
+    "hips_line",
+    "leg_circ",
+    "waist_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "bag",
+    "boots",
+    "socks",
+    "tights",
+    "stockings"
+   ],
+   "lengths": {
+    "mini": 206,
+    "midi": 40,
+    "maxi": 4
+   },
+   "materials": {
+    "knit": 72,
+    "satin": 27,
+    "velvet": 27,
+    "lace": 11
+   },
+   "details": {
+    "ribbon": 25,
+    "floral": 21,
+    "frill": 19,
+    "pleated": 15
+   }
+  },
+  "boots": {
+   "count": 374,
+   "fashionpedia": "shoe",
+   "region": "legs and feet",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "leg_circ",
+    "hips_line",
+    "height"
+   ],
+   "gaps": [
+    "leg_circ",
+    "hips_line"
+   ],
+   "worn_with": [
+    "bag",
+    "skirt",
+    "dress",
+    "tights",
+    "jacket"
+   ],
+   "materials": {
+    "suede": 51,
+    "leather": 35,
+    "fur": 19,
+    "knit": 8
+   },
+   "details": {
+    "ribbon": 11
+   }
+  },
+  "socks": {
+   "count": 349,
+   "fashionpedia": "sock",
+   "region": "legs and feet",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "leg_circ",
+    "hips_line",
+    "height"
+   ],
+   "gaps": [
+    "leg_circ",
+    "hips_line"
+   ],
+   "worn_with": [
+    "bag",
+    "sandals",
+    "skirt",
+    "dress",
+    "shorts"
+   ],
+   "materials": {
+    "lace": 88,
+    "knit": 2
+   },
+   "details": {
+    "frill": 9
+   }
+  },
+  "sandals": {
+   "count": 293,
+   "fashionpedia": "shoe",
+   "region": "legs and feet",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "leg_circ",
+    "hips_line",
+    "height"
+   ],
+   "gaps": [
+    "leg_circ",
+    "hips_line"
+   ],
+   "worn_with": [
+    "bag",
+    "socks",
+    "skirt",
+    "necklace",
+    "dress"
+   ],
+   "materials": {
+    "knit": 3,
+    "leather": 3,
+    "lace": 1
+   },
+   "details": {
+    "ribbon": 1
+   }
+  },
+  "stockings": {
+   "count": 253,
+   "fashionpedia": "tights, stockings",
+   "region": "legs and feet",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "leg_circ",
+    "hips_line",
+    "height"
+   ],
+   "gaps": [
+    "leg_circ",
+    "hips_line"
+   ],
+   "worn_with": [
+    "heels",
+    "dress",
+    "bra",
+    "briefs",
+    "camisole"
+   ],
+   "materials": {
+    "lace": 54,
+    "satin": 14,
+    "mesh": 8,
+    "tulle": 6
+   },
+   "details": {
+    "ribbon": 10,
+    "frill": 9,
+    "floral": 8,
+    "polka-dot": 1
+   }
+  },
+  "camisole": {
+   "count": 233,
+   "fashionpedia": "top, t-shirt, sweatshirt",
+   "region": "upperbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "bust",
+    "underbust",
+    "waist",
+    "shoulder_w",
+    "back_width",
+    "armscye_depth",
+    "arm_length",
+    "neck_w",
+    "bust_points",
+    "vert_bust_line",
+    "bust_line",
+    "waist_over_bust_line",
+    "shoulder_incl",
+    "arm_pose_angle"
+   ],
+   "gaps": [
+    "bust_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "cardigan",
+    "shorts",
+    "skirt",
+    "bag",
+    "socks"
+   ],
+   "materials": {
+    "lace": 89,
+    "satin": 32,
+    "chiffon": 13,
+    "velvet": 10
+   },
+   "details": {
+    "ribbon": 41,
+    "frill": 15,
+    "floral": 14,
+    "polka-dot": 2
+   }
+  },
+  "tights": {
+   "count": 231,
+   "fashionpedia": "tights, stockings",
+   "region": "legs and feet",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "leg_circ",
+    "hips_line",
+    "height"
+   ],
+   "gaps": [
+    "leg_circ",
+    "hips_line"
+   ],
+   "worn_with": [
+    "boots",
+    "bag",
+    "dress",
+    "skirt",
+    "jacket"
+   ],
+   "materials": {
+    "knit": 4
+   },
+   "details": {
+    "ribbon": 10
+   }
+  },
+  "cardigan": {
+   "count": 230,
+   "fashionpedia": "cardigan",
+   "region": "upperbody",
+   "aux": "Fitted",
+   "motion": "measure",
+   "measure_fields": [
+    "bust",
+    "underbust",
+    "waist",
+    "shoulder_w",
+    "back_width",
+    "armscye_depth",
+    "arm_length",
+    "neck_w",
+    "bust_points",
+    "vert_bust_line",
+    "bust_line",
+    "waist_over_bust_line",
+    "shoulder_incl",
+    "arm_pose_angle"
+   ],
+   "gaps": [
+    "bust_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "bag",
+    "skirt",
+    "camisole",
+    "socks",
+    "sandals"
+   ],
+   "materials": {
+    "knit": 79,
+    "fur": 13
+   }
+  },
+  "necklace": {
+   "count": 222,
+   "fashionpedia": "outside",
+   "region": "neck",
+   "aux": "Accessory",
+   "motion": "rigid",
+   "measure_fields": [
+    "neck_w"
+   ],
+   "gaps": [],
+   "worn_with": [
+    "bag",
+    "sandals",
+    "socks",
+    "dress",
+    "pants"
+   ],
+   "lengths": {
+    "mini": 2
+   },
+   "materials": {
+    "satin": 6
+   },
+   "details": {
+    "ribbon": 3
+   }
+  },
+  "pants": {
+   "count": 179,
+   "fashionpedia": "pants",
+   "region": "lowerbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "waist",
+    "hips",
+    "hip_back_width",
+    "waist_back_width",
+    "bum_points",
+    "leg_circ",
+    "crotch_hip_diff",
+    "hip_inclination",
+    "waist_line",
+    "hips_line"
+   ],
+   "gaps": [
+    "leg_circ",
+    "waist_line",
+    "hips_line"
+   ],
+   "worn_with": [
+    "bag",
+    "boots",
+    "necklace",
+    "cardigan",
+    "camisole"
+   ],
+   "materials": {
+    "knit": 53,
+    "denim": 36,
+    "wool": 16,
+    "corduroy": 13
+   },
+   "details": {
+    "ribbon": 20,
+    "floral": 5,
+    "pleated": 2,
+    "frill": 1
+   }
+  },
+  "jacket": {
+   "count": 177,
+   "fashionpedia": "jacket",
+   "region": "upperbody",
+   "aux": "Fitted",
+   "motion": "measure",
+   "measure_fields": [
+    "bust",
+    "underbust",
+    "waist",
+    "shoulder_w",
+    "back_width",
+    "armscye_depth",
+    "arm_length",
+    "neck_w",
+    "bust_points",
+    "vert_bust_line",
+    "bust_line",
+    "waist_over_bust_line",
+    "shoulder_incl",
+    "arm_pose_angle"
+   ],
+   "gaps": [
+    "bust_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "bag",
+    "boots",
+    "skirt",
+    "dress",
+    "tights"
+   ],
+   "materials": {
+    "fur": 24,
+    "denim": 18,
+    "leather": 15,
+    "knit": 8
+   }
+  },
+  "heels": {
+   "count": 170,
+   "fashionpedia": "shoe",
+   "region": "legs and feet",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "leg_circ",
+    "hips_line",
+    "height"
+   ],
+   "gaps": [
+    "leg_circ",
+    "hips_line"
+   ],
+   "worn_with": [
+    "stockings",
+    "dress",
+    "bra",
+    "briefs",
+    "gloves"
+   ],
+   "materials": {
+    "satin": 17,
+    "fur": 1
+   },
+   "details": {
+    "ribbon": 6
+   }
+  },
+  "shorts": {
+   "count": 157,
+   "fashionpedia": "shorts",
+   "region": "lowerbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "waist",
+    "hips",
+    "hip_back_width",
+    "waist_back_width",
+    "bum_points",
+    "leg_circ",
+    "crotch_hip_diff",
+    "hip_inclination",
+    "waist_line",
+    "hips_line"
+   ],
+   "gaps": [
+    "leg_circ",
+    "waist_line",
+    "hips_line"
+   ],
+   "worn_with": [
+    "socks",
+    "camisole",
+    "sandals",
+    "bag",
+    "stockings"
+   ],
+   "materials": {
+    "denim": 20,
+    "lace": 14,
+    "knit": 4
+   },
+   "details": {
+    "frill": 5,
+    "pleated": 1
+   }
+  },
+  "shirt": {
+   "count": 129,
+   "fashionpedia": "shirt, blouse",
+   "region": "upperbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "bust",
+    "underbust",
+    "waist",
+    "shoulder_w",
+    "back_width",
+    "armscye_depth",
+    "arm_length",
+    "neck_w",
+    "bust_points",
+    "vert_bust_line",
+    "bust_line",
+    "waist_over_bust_line",
+    "shoulder_incl",
+    "arm_pose_angle"
+   ],
+   "gaps": [
+    "bust_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "bag",
+    "sandals",
+    "socks",
+    "dress",
+    "skirt"
+   ],
+   "lengths": {
+    "mini": 14
+   },
+   "materials": {
+    "knit": 7,
+    "mesh": 2,
+    "lace": 2
+   },
+   "details": {
+    "ribbon": 8,
+    "polka-dot": 2
+   }
+  },
+  "choker": {
+   "count": 103,
+   "fashionpedia": "outside",
+   "region": "neck",
+   "aux": "Accessory",
+   "motion": "rigid",
+   "measure_fields": [
+    "neck_w"
+   ],
+   "gaps": [],
+   "worn_with": [
+    "stockings",
+    "camisole",
+    "shorts",
+    "bag",
+    "socks"
+   ],
+   "materials": {
+    "satin": 19,
+    "lace": 4,
+    "leather": 1,
+    "tulle": 1
+   },
+   "details": {
+    "ribbon": 35,
+    "frill": 1
+   }
+  },
+  "coat": {
+   "count": 96,
+   "fashionpedia": "coat",
+   "region": "wholebody",
+   "aux": "Fitted",
+   "motion": "measure",
+   "measure_fields": [
+    "arm_length",
+    "arm_pose_angle",
+    "armscye_depth",
+    "back_width",
+    "bum_points",
+    "bust",
+    "bust_line",
+    "bust_points",
+    "crotch_hip_diff",
+    "height",
+    "hip_back_width",
+    "hip_inclination",
+    "hips",
+    "hips_line",
+    "leg_circ",
+    "neck_w",
+    "shoulder_incl",
+    "shoulder_w",
+    "underbust",
+    "vert_bust_line",
+    "waist",
+    "waist_back_width",
+    "waist_line",
+    "waist_over_bust_line"
+   ],
+   "gaps": [
+    "bust_line",
+    "hips_line",
+    "leg_circ",
+    "waist_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "boots",
+    "bag",
+    "skirt",
+    "dress",
+    "tights"
+   ],
+   "materials": {
+    "wool": 33,
+    "fur": 13,
+    "knit": 2,
+    "leather": 1
+   }
+  },
+  "bra": {
+   "count": 96,
+   "fashionpedia": "outside",
+   "region": "upperbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "bust",
+    "underbust",
+    "waist",
+    "shoulder_w",
+    "back_width",
+    "armscye_depth",
+    "arm_length",
+    "neck_w",
+    "bust_points",
+    "vert_bust_line",
+    "bust_line",
+    "waist_over_bust_line",
+    "shoulder_incl",
+    "arm_pose_angle"
+   ],
+   "gaps": [
+    "bust_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "briefs",
+    "stockings",
+    "heels",
+    "belt",
+    "choker"
+   ]
+  },
+  "briefs": {
+   "count": 95,
+   "fashionpedia": "outside",
+   "region": "lowerbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "waist",
+    "hips",
+    "hip_back_width",
+    "waist_back_width",
+    "bum_points",
+    "leg_circ",
+    "crotch_hip_diff",
+    "hip_inclination",
+    "waist_line",
+    "hips_line"
+   ],
+   "gaps": [
+    "leg_circ",
+    "waist_line",
+    "hips_line"
+   ],
+   "worn_with": [
+    "bra",
+    "stockings",
+    "heels",
+    "belt",
+    "choker"
+   ]
+  },
+  "sneakers": {
+   "count": 92,
+   "fashionpedia": "shoe",
+   "region": "legs and feet",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "leg_circ",
+    "hips_line",
+    "height"
+   ],
+   "gaps": [
+    "leg_circ",
+    "hips_line"
+   ],
+   "worn_with": [
+    "bag",
+    "skirt",
+    "pants",
+    "socks",
+    "jacket"
+   ],
+   "materials": {
+    "suede": 2,
+    "denim": 1
+   },
+   "details": {
+    "pleated": 1
+   }
+  },
+  "blouse": {
+   "count": 77,
+   "fashionpedia": "shirt, blouse",
+   "region": "upperbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "bust",
+    "underbust",
+    "waist",
+    "shoulder_w",
+    "back_width",
+    "armscye_depth",
+    "arm_length",
+    "neck_w",
+    "bust_points",
+    "vert_bust_line",
+    "bust_line",
+    "waist_over_bust_line",
+    "shoulder_incl",
+    "arm_pose_angle"
+   ],
+   "gaps": [
+    "bust_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "bag",
+    "skirt",
+    "sandals",
+    "socks",
+    "necklace"
+   ],
+   "materials": {
+    "lace": 20,
+    "satin": 2,
+    "velvet": 1
+   },
+   "details": {
+    "ribbon": 2
+   }
+  },
+  "tote": {
+   "count": 77,
+   "fashionpedia": "bag, wallet",
+   "region": "others",
+   "aux": "Accessory",
+   "motion": "rigid",
+   "measure_fields": [],
+   "gaps": [],
+   "worn_with": [
+    "sandals",
+    "socks",
+    "necklace",
+    "pants",
+    "cardigan"
+   ],
+   "lengths": {
+    "mini": 12
+   },
+   "materials": {
+    "leather": 15
+   },
+   "details": {
+    "ribbon": 1
+   }
+  },
+  "loafers": {
+   "count": 75,
+   "fashionpedia": "shoe",
+   "region": "legs and feet",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "leg_circ",
+    "hips_line",
+    "height"
+   ],
+   "gaps": [
+    "leg_circ",
+    "hips_line"
+   ],
+   "worn_with": [
+    "bag",
+    "pants",
+    "skirt",
+    "necklace",
+    "cardigan"
+   ],
+   "materials": {
+    "leather": 6,
+    "knit": 3,
+    "suede": 1
+   },
+   "details": {
+    "ribbon": 6,
+    "pleated": 4
+   }
+  },
+  "belt": {
+   "count": 75,
+   "fashionpedia": "belt",
+   "region": "waist",
+   "aux": "Accessory",
+   "motion": "rigid",
+   "measure_fields": [
+    "waist",
+    "waist_line"
+   ],
+   "gaps": [
+    "waist_line"
+   ],
+   "worn_with": [
+    "stockings",
+    "bra",
+    "briefs",
+    "heels",
+    "cardigan"
+   ],
+   "materials": {
+    "lace": 23,
+    "satin": 8,
+    "leather": 4,
+    "velvet": 2
+   },
+   "details": {
+    "ribbon": 19,
+    "floral": 6
+   }
+  },
+  "hat": {
+   "count": 73,
+   "fashionpedia": "hat",
+   "region": "head",
+   "aux": "Accessory",
+   "motion": "rigid",
+   "measure_fields": [
+    "head_l"
+   ],
+   "gaps": [],
+   "worn_with": [
+    "bag",
+    "skirt",
+    "sandals",
+    "dress",
+    "socks"
+   ],
+   "materials": {
+    "satin": 1
+   },
+   "details": {
+    "ribbon": 1
+   }
+  },
+  "jeans": {
+   "count": 68,
+   "fashionpedia": "pants",
+   "region": "lowerbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "waist",
+    "hips",
+    "hip_back_width",
+    "waist_back_width",
+    "bum_points",
+    "leg_circ",
+    "crotch_hip_diff",
+    "hip_inclination",
+    "waist_line",
+    "hips_line"
+   ],
+   "gaps": [
+    "leg_circ",
+    "waist_line",
+    "hips_line"
+   ],
+   "worn_with": [
+    "bag",
+    "boots",
+    "necklace",
+    "shirt",
+    "sandals"
+   ],
+   "materials": {
+    "denim": 42,
+    "knit": 18,
+    "mesh": 2,
+    "fur": 1
+   }
+  },
+  "headband": {
+   "count": 58,
+   "fashionpedia": "headband, head covering, hair accessory",
+   "region": "head",
+   "aux": "Accessory",
+   "motion": "rigid",
+   "measure_fields": [
+    "head_l"
+   ],
+   "gaps": [],
+   "worn_with": [
+    "socks",
+    "dress",
+    "stockings",
+    "skirt",
+    "corset"
+   ],
+   "materials": {
+    "fur": 2
+   }
+  },
+  "corset": {
+   "count": 50,
+   "fashionpedia": "outside",
+   "region": "upperbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "bust",
+    "underbust",
+    "waist",
+    "shoulder_w",
+    "back_width",
+    "armscye_depth",
+    "arm_length",
+    "neck_w",
+    "bust_points",
+    "vert_bust_line",
+    "bust_line",
+    "waist_over_bust_line",
+    "shoulder_incl",
+    "arm_pose_angle"
+   ],
+   "gaps": [
+    "bust_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "dress",
+    "boots",
+    "stockings",
+    "skirt",
+    "hat"
+   ],
+   "materials": {
+    "velvet": 6
+   },
+   "details": {
+    "frill": 6
+   }
+  },
+  "pumps": {
+   "count": 49,
+   "fashionpedia": "shoe",
+   "region": "legs and feet",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "leg_circ",
+    "hips_line",
+    "height"
+   ],
+   "gaps": [
+    "leg_circ",
+    "hips_line"
+   ],
+   "worn_with": [
+    "bag",
+    "dress",
+    "skirt",
+    "necklace",
+    "tights"
+   ]
+  },
+  "gloves": {
+   "count": 49,
+   "fashionpedia": "glove",
+   "region": "arms and hands",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "wrist",
+    "arm_length"
+   ],
+   "gaps": [
+    "wrist"
+   ],
+   "worn_with": [
+    "dress",
+    "heels",
+    "stockings",
+    "skirt",
+    "boots"
+   ],
+   "materials": {
+    "satin": 14
+   }
+  },
+  "turtleneck": {
+   "count": 46,
+   "fashionpedia": "sweater",
+   "region": "upperbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "bust",
+    "underbust",
+    "waist",
+    "shoulder_w",
+    "back_width",
+    "armscye_depth",
+    "arm_length",
+    "neck_w",
+    "bust_points",
+    "vert_bust_line",
+    "bust_line",
+    "waist_over_bust_line",
+    "shoulder_incl",
+    "arm_pose_angle"
+   ],
+   "gaps": [
+    "bust_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "skirt",
+    "boots",
+    "jacket",
+    "dress",
+    "bag"
+   ],
+   "materials": {
+    "knit": 11
+   }
+  },
+  "sunglasses": {
+   "count": 39,
+   "fashionpedia": "glasses",
+   "region": "head",
+   "aux": "Accessory",
+   "motion": "rigid",
+   "measure_fields": [
+    "head_l"
+   ],
+   "gaps": [],
+   "worn_with": [
+    "sandals",
+    "bag",
+    "socks",
+    "belt",
+    "dress"
+   ]
+  },
+  "scarf": {
+   "count": 28,
+   "fashionpedia": "scarf",
+   "region": "neck",
+   "aux": "Accessory",
+   "motion": "soft",
+   "measure_fields": [
+    "neck_w"
+   ],
+   "gaps": [],
+   "worn_with": [
+    "bag",
+    "boots",
+    "dress",
+    "pants",
+    "tights"
+   ],
+   "materials": {
+    "satin": 1
+   }
+  },
+  "robe": {
+   "count": 27,
+   "fashionpedia": "outside",
+   "region": "wholebody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "arm_length",
+    "arm_pose_angle",
+    "armscye_depth",
+    "back_width",
+    "bum_points",
+    "bust",
+    "bust_line",
+    "bust_points",
+    "crotch_hip_diff",
+    "height",
+    "hip_back_width",
+    "hip_inclination",
+    "hips",
+    "hips_line",
+    "leg_circ",
+    "neck_w",
+    "shoulder_incl",
+    "shoulder_w",
+    "underbust",
+    "vert_bust_line",
+    "waist",
+    "waist_back_width",
+    "waist_line",
+    "waist_over_bust_line"
+   ],
+   "gaps": [
+    "bust_line",
+    "hips_line",
+    "leg_circ",
+    "waist_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "stockings",
+    "camisole",
+    "shorts"
+   ],
+   "materials": {
+    "satin": 9,
+    "lace": 9
+   }
+  },
+  "swimsuit": {
+   "count": 23,
+   "fashionpedia": "outside",
+   "region": "wholebody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "arm_length",
+    "arm_pose_angle",
+    "armscye_depth",
+    "back_width",
+    "bum_points",
+    "bust",
+    "bust_line",
+    "bust_points",
+    "crotch_hip_diff",
+    "height",
+    "hip_back_width",
+    "hip_inclination",
+    "hips",
+    "hips_line",
+    "leg_circ",
+    "neck_w",
+    "shoulder_incl",
+    "shoulder_w",
+    "underbust",
+    "vert_bust_line",
+    "waist",
+    "waist_back_width",
+    "waist_line",
+    "waist_over_bust_line"
+   ],
+   "gaps": [
+    "bust_line",
+    "hips_line",
+    "leg_circ",
+    "waist_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "sandals",
+    "bag",
+    "belt",
+    "sunglasses",
+    "hat"
+   ]
+  },
+  "sweater": {
+   "count": 22,
+   "fashionpedia": "sweater",
+   "region": "upperbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "bust",
+    "underbust",
+    "waist",
+    "shoulder_w",
+    "back_width",
+    "armscye_depth",
+    "arm_length",
+    "neck_w",
+    "bust_points",
+    "vert_bust_line",
+    "bust_line",
+    "waist_over_bust_line",
+    "shoulder_incl",
+    "arm_pose_angle"
+   ],
+   "gaps": [
+    "bust_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "skirt",
+    "boots",
+    "tights",
+    "bag",
+    "jacket"
+   ],
+   "materials": {
+    "knit": 20
+   }
+  },
+  "beret": {
+   "count": 18,
+   "fashionpedia": "hat",
+   "region": "head",
+   "aux": "Accessory",
+   "motion": "rigid",
+   "measure_fields": [
+    "head_l"
+   ],
+   "gaps": [],
+   "worn_with": [
+    "bag",
+    "boots",
+    "pants",
+    "socks",
+    "skirt"
+   ],
+   "materials": {
+    "fur": 3
+   }
+  },
+  "vest": {
+   "count": 15,
+   "fashionpedia": "vest",
+   "region": "upperbody",
+   "aux": "Fitted",
+   "motion": "measure",
+   "measure_fields": [
+    "bust",
+    "underbust",
+    "waist",
+    "shoulder_w",
+    "back_width",
+    "armscye_depth",
+    "arm_length",
+    "neck_w",
+    "bust_points",
+    "vert_bust_line",
+    "bust_line",
+    "waist_over_bust_line",
+    "shoulder_incl",
+    "arm_pose_angle"
+   ],
+   "gaps": [
+    "bust_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "bag",
+    "loafers",
+    "tote",
+    "skirt",
+    "boots"
+   ],
+   "materials": {
+    "knit": 11
+   }
+  },
+  "hoodie": {
+   "count": 15,
+   "fashionpedia": "top, t-shirt, sweatshirt",
+   "region": "upperbody",
+   "aux": "Fitted",
+   "motion": "rigid",
+   "measure_fields": [
+    "bust",
+    "underbust",
+    "waist",
+    "shoulder_w",
+    "back_width",
+    "armscye_depth",
+    "arm_length",
+    "neck_w",
+    "bust_points",
+    "vert_bust_line",
+    "bust_line",
+    "waist_over_bust_line",
+    "shoulder_incl",
+    "arm_pose_angle"
+   ],
+   "gaps": [
+    "bust_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "bag",
+    "sneakers",
+    "jeans",
+    "jacket",
+    "boots"
+   ],
+   "materials": {
+    "wool": 1,
+    "knit": 1
+   }
+  },
+  "apron": {
+   "count": 15,
+   "fashionpedia": "outside",
+   "region": "wholebody",
+   "aux": "Cape",
+   "motion": "soft",
+   "measure_fields": [
+    "arm_length",
+    "arm_pose_angle",
+    "armscye_depth",
+    "back_width",
+    "bum_points",
+    "bust",
+    "bust_line",
+    "bust_points",
+    "crotch_hip_diff",
+    "height",
+    "hip_back_width",
+    "hip_inclination",
+    "hips",
+    "hips_line",
+    "leg_circ",
+    "neck_w",
+    "shoulder_incl",
+    "shoulder_w",
+    "underbust",
+    "vert_bust_line",
+    "waist",
+    "waist_back_width",
+    "waist_line",
+    "waist_over_bust_line"
+   ],
+   "gaps": [
+    "bust_line",
+    "hips_line",
+    "leg_circ",
+    "waist_line",
+    "waist_over_bust_line"
+   ],
+   "worn_with": [
+    "dress",
+    "headband",
+    "stockings"
+   ],
+   "details": {
+    "frill": 15,
+    "ribbon": 9
+   }
+  },
+  "beanie": {
+   "count": 10,
+   "fashionpedia": "hat",
+   "region": "head",
+   "aux": "Accessory",
+   "motion": "rigid",
+   "measure_fields": [
+    "head_l"
+   ],
+   "gaps": [],
+   "worn_with": [
+    "bag",
+    "boots",
+    "dress",
+    "tights",
+    "pants"
+   ],
+   "materials": {
+    "knit": 4
+   }
+  },
+  "muffler": {
+   "count": 6,
+   "fashionpedia": "scarf",
+   "region": "neck",
+   "aux": "Accessory",
+   "motion": "soft",
+   "measure_fields": [
+    "neck_w"
+   ],
+   "gaps": [],
+   "worn_with": [
+    "boots",
+    "bag",
+    "coat",
+    "tote",
+    "turtleneck"
+   ],
+   "materials": {
+    "wool": 2
+   }
+  }
+ },
+ "details": {
+  "ribbon": {
+   "count": 332,
+   "fashionpedia": "ribbon"
+  },
+  "frill": {
+   "count": 109,
+   "fashionpedia": "ruffle"
+  },
+  "pleated": {
+   "count": 139,
+   "fashionpedia": "attribute: pleat"
+  },
+  "floral": {
+   "count": 54,
+   "fashionpedia": "attribute: floral pattern"
+  },
+  "polka-dot": {
+   "count": 14,
+   "fashionpedia": "attribute: dot pattern"
+  }
+ },
+ "lengths": {
+  "mini": 630,
+  "midi": 98,
+  "maxi": 14
+ },
+ "measure_settled": {
+  "height": true,
+  "waist": true,
+  "bust": true,
+  "underbust": true,
+  "hips": true,
+  "leg_circ": false,
+  "wrist": false,
+  "arm_length": true,
+  "shoulder_w": true,
+  "neck_w": true,
+  "back_width": true,
+  "hip_back_width": true,
+  "waist_back_width": true,
+  "head_l": true,
+  "armscye_depth": true,
+  "bust_line": false,
+  "waist_line": false,
+  "hips_line": false,
+  "vert_bust_line": true,
+  "waist_over_bust_line": false,
+  "bust_points": true,
+  "bum_points": true,
+  "shoulder_incl": true,
+  "hip_inclination": true,
+  "arm_pose_angle": true,
+  "crotch_hip_diff": true
+ },
+ "measures": [
+  {
+   "name": "height",
+   "unit": "cm",
+   "kind": "axisExtent",
+   "settled_in_schema": true,
+   "means": "top of the head to the floor"
+  },
+  {
+   "name": "waist",
+   "unit": "cm",
+   "kind": "circumference",
+   "settled_in_schema": true,
+   "means": "girth round the waist line"
+  },
+  {
+   "name": "bust",
+   "unit": "cm",
+   "kind": "circumference",
+   "settled_in_schema": true,
+   "means": "girth round the bust line"
+  },
+  {
+   "name": "underbust",
+   "unit": "cm",
+   "kind": "circumference",
+   "settled_in_schema": true,
+   "means": "girth just below the bust"
+  },
+  {
+   "name": "hips",
+   "unit": "cm",
+   "kind": "circumference",
+   "settled_in_schema": true,
+   "means": "girth round the hip line"
+  },
+  {
+   "name": "leg_circ",
+   "unit": "cm",
+   "kind": "circumference",
+   "settled_in_schema": true,
+   "means": "girth of one thigh, where the legs first separate"
+  },
+  {
+   "name": "wrist",
+   "unit": "cm",
+   "kind": "circumference",
+   "settled_in_schema": true,
+   "means": "girth round the wrist"
+  },
+  {
+   "name": "arm_length",
+   "unit": "cm",
+   "kind": "surfaceDistance",
+   "settled_in_schema": true,
+   "means": "shoulder to wrist along the arm"
+  },
+  {
+   "name": "shoulder_w",
+   "unit": "cm",
+   "kind": "surfaceDistance",
+   "settled_in_schema": true,
+   "means": "across the back of the shoulders, shoulder point to shoulder point"
+  },
+  {
+   "name": "neck_w",
+   "unit": "cm",
+   "kind": "circumference",
+   "settled_in_schema": true,
+   "means": "girth round the base of the neck"
+  },
+  {
+   "name": "back_width",
+   "unit": "cm",
+   "kind": "surfaceDistance",
+   "settled_in_schema": true,
+   "means": "across the back at the bust line"
+  },
+  {
+   "name": "hip_back_width",
+   "unit": "cm",
+   "kind": "surfaceDistance",
+   "settled_in_schema": true,
+   "means": "across the back at the hip line"
+  },
+  {
+   "name": "waist_back_width",
+   "unit": "cm",
+   "kind": "surfaceDistance",
+   "settled_in_schema": true,
+   "means": "across the back at the waist line"
+  },
+  {
+   "name": "head_l",
+   "unit": "cm",
+   "kind": "axisExtent",
+   "settled_in_schema": true,
+   "means": "base of the neck to the top of the head"
+  },
+  {
+   "name": "armscye_depth",
+   "unit": "cm",
+   "kind": "surfaceDistance",
+   "settled_in_schema": true,
+   "means": "down the front from the shoulder to the underarm"
+  },
+  {
+   "name": "bust_line",
+   "unit": "cm",
+   "kind": "heightMarker",
+   "settled_in_schema": false,
+   "means": "the bust line's height (down the front torso)"
+  },
+  {
+   "name": "waist_line",
+   "unit": "cm",
+   "kind": "heightMarker",
+   "settled_in_schema": true,
+   "means": "the waist line's height"
+  },
+  {
+   "name": "hips_line",
+   "unit": "cm",
+   "kind": "heightMarker",
+   "settled_in_schema": true,
+   "means": "the hip line's height"
+  },
+  {
+   "name": "vert_bust_line",
+   "unit": "cm",
+   "kind": "axisExtent",
+   "settled_in_schema": true,
+   "means": "base of the neck down to the bust line"
+  },
+  {
+   "name": "waist_over_bust_line",
+   "unit": "cm",
+   "kind": "heightMarker",
+   "settled_in_schema": false,
+   "means": "bust line to waist line, over the bust"
+  },
+  {
+   "name": "bust_points",
+   "unit": "cm",
+   "kind": "surfaceDistance",
+   "settled_in_schema": true,
+   "means": "nipple to nipple across the chest"
+  },
+  {
+   "name": "bum_points",
+   "unit": "cm",
+   "kind": "surfaceDistance",
+   "settled_in_schema": true,
+   "means": "across the seat at the hip line"
+  },
+  {
+   "name": "shoulder_incl",
+   "unit": "deg",
+   "kind": "angle",
+   "settled_in_schema": true,
+   "means": "slope of the shoulder (degrees)"
+  },
+  {
+   "name": "hip_inclination",
+   "unit": "deg",
+   "kind": "angle",
+   "settled_in_schema": true,
+   "means": "slope from waist to hips (degrees)"
+  },
+  {
+   "name": "arm_pose_angle",
+   "unit": "deg",
+   "kind": "angle",
+   "settled_in_schema": true,
+   "means": "angle of the arm from the horizontal (degrees)"
+  },
+  {
+   "name": "crotch_hip_diff",
+   "unit": "cm",
+   "kind": "difference",
+   "settled_in_schema": true,
+   "means": "from the hip line down to the crotch"
+  }
+ ],
+ "girths": [
+  "neck_w",
+  "bust",
+  "underbust",
+  "waist",
+  "hips",
+  "leg_circ",
+  "wrist"
+ ],
+ "lines": [
+  "neck_w",
+  "shoulder_w",
+  "bust_line",
+  "underbust",
+  "waist_line",
+  "hips_line"
+ ],
+ "ease": [
+  {
+   "name": "negative",
+   "means": "smaller than the tape: stretch fabric pulled on (tights, swimwear)"
+  },
+  {
+   "name": "close",
+   "means": "the tape plus up to about 5 percent: it follows the body (a fitted bodice)"
+  },
+  {
+   "name": "easy",
+   "means": "about 5 to 15 percent over the tape: room to move (a shirt)"
+  },
+  {
+   "name": "loose",
+   "means": "about 15 to 40 percent over the tape: hangs away from the body (a cardigan)"
+  },
+  {
+   "name": "very loose",
+   "means": "more than 40 percent over the tape: volume (a full skirt at its hem, a puff sleeve, a coat)"
+  }
+ ],
+ "length_as_hem": {
+  "mini": [
+   0.4,
+   1.0
+  ],
+  "midi": [
+   0.1,
+   0.32
+  ],
+  "maxi": [
+   0.0,
+   0.1
+  ]
+ },
+ "this_repository": {
+  "dress": "wholebody / Fitted (measure): bodice, peplum and buttons (Detail, parent) on it; Skirt (soft) with hem bands and petticoat; Sleeve (measure) with cuffs; Collar (measure); bow (Accessory, soft)"
+ }
+}

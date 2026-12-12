@@ -122,7 +122,8 @@ defmodule Flight do
     [p0, p1] = part["arm"]
     d = Enum.zip_with(p1, p0, &(&1 - &2)); len = :math.sqrt(Enum.sum(Enum.map(d, &(&1 * &1)))); u = Enum.map(d, &(&1 / len))
     side = if hd(p0) > 0, do: 1, else: -1
-    radii = Enum.map(part["rings"], fn r -> c = centre(r); r |> Enum.map(&dist(&1, c)) |> Enum.min() end)
+    # The inner wall's inscribed radius: a ring of n points, its nearest vertex times cos(pi / n) (an edge's middle).
+    radii = Enum.map(part["rings"], fn r -> c = centre(r); (r |> Enum.map(&dist(&1, c)) |> Enum.min()) * :math.cos(:math.pi() / length(r)) end)
     verts |> Tuple.to_list() |> Enum.filter(fn {x, _, _} -> side * x > half end) |> Enum.reduce(-1.0e9, fn {x, y, z}, worst ->
       w = Enum.zip_with([x, y, z], p0, &(&1 - &2)); t = Enum.sum(Enum.zip_with(w, u, &(&1 * &2))) / len
       if t < 0 or t > 1 do worst else

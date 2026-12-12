@@ -77,7 +77,8 @@ const BODY = BODY_NAME ? loadBody(new URL(`../bodies/data/${BODY_NAME}.obj`, imp
 const MSH = new URL(`../bodies/data/${BODY_NAME ?? 'reference'}.msh`, import.meta.url).pathname;
 // The tape: sinew-mocap/measure's measure_guest lays it round the torso at each height asked for and returns its
 // vertex loop (the guest's own torso loop and ring, `tape <mesh> <z,...>`). MEASURE_GUEST, or measure's flake.
-const GUEST = process.env.MEASURE_GUEST ?? execFileSync('nix', ['build', `${process.env.HOME}/src/measure-devshell#measure-guest-native`,
+const MEASURE_FLAKE = process.env.MEASURE_FLAKE ?? 'github:sinew-mocap/measure/224a9ae696525fde7ff1d1d8ed6355c92a232bba';
+const GUEST = process.env.MEASURE_GUEST ?? execFileSync('nix', ['build', `${MEASURE_FLAKE}#measure-guest-native`,
   '--no-link', '--print-out-paths'], { encoding: 'utf8' }).trim() + '/bin/measure_guest';
 function tapes(zs) {
   const out = execFileSync(GUEST, ['tape', MSH, zs.map((z) => z.toFixed(6)).join(',')], { encoding: 'utf8', maxBuffer: 1 << 28 });

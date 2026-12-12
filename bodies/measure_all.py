@@ -9,7 +9,7 @@ import json, os, re, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__))
 data = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "data")
 guest = os.environ.get("MEASURE_GUEST") or subprocess.run(
-    ["nix", "build", os.path.expanduser("~/src/measure-devshell") + "#measure-guest-native", "--no-link", "--print-out-paths"],
+    ["nix", "build", os.environ.get("MEASURE_FLAKE", "github:sinew-mocap/measure/224a9ae696525fde7ff1d1d8ed6355c92a232bba") + "#measure-guest-native", "--no-link", "--print-out-paths"],
     capture_output=True, text=True, check=True).stdout.strip() + "/bin/measure_guest"
 bodies = json.load(open(os.path.join(data, "bodies.json")))
 for b in bodies:

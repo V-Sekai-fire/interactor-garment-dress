@@ -485,11 +485,11 @@ static func pole_uvs(corners: Array) -> Array:
 			(puzzle.margin_mm + row * puzzle.square_mm) / puzzle.page_mm[1]))
 	return out
 
-# The person the dress is made for: ../body/anny-soma-x.obj (ANNY-SOMA-X as sinew-mocap/measure measured it; metres,
-# Z up, front -Y; written by body/from_measure.py), in Godot's frame. null if it is not there.
+# The person the dress is made for: ../bodies/data/<DRESS_BODY>.obj (default: reference, ANNY-SOMA-X as
+# sinew-mocap/measure measures it; metres, Z up, front -Y; written by bodies/make_bodies.py), in Godot's frame.
 static func body_mesh() -> ArrayMesh:
 	var name := OS.get_environment("DRESS_BODY")
-	var f := FileAccess.open(dir() + ("../bodies/data/%s.obj" % name if name != "" else "../body/anny-soma-x.obj"), FileAccess.READ)
+	var f := FileAccess.open(dir() + "../bodies/data/%s.obj" % (name if name != "" else "reference"), FileAccess.READ)
 	if f == null:
 		return null
 	var vs := PackedVector3Array()

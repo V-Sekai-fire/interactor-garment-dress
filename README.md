@@ -96,6 +96,55 @@ committed.
 | `chart/` | the colour checker in three.js (the first renderer) |
 | `docs/` | `spike-6011.md`: how this was built, what failed and why |
 
+## Recreate on another machine
+
+Everything here is rebuilt from these repositories; nothing generated is
+committed (bodies, measurements, renders and the reference thumbnail are made or
+fetched by the scripts).
+
+- This repository: V-Sekai-fire/interactor-garment-dress, `main`.
+- Godot whose CSG keeps UVs, colour and skin weights: V-Sekai-fire/entities-godot,
+  `dev/csg-vertex-attributes` (64876581d0).
+- Its Nix devshell: V-Sekai-fire/entities-godot, `dev/linux-devshell`
+  (84fe4866c4, PR 208).
+- The tape measure, measure_guest with all 26 fields: sinew-mocap/measure,
+  `dev/measure-devshell` (224a9ae).
+- The geodesic rope, flip_geodesics: V-Sekai-fire/interactor-geodesiac-path,
+  `main` (8b601c2).
+- The viewer's look: V-Sekai-fire/contract-design-chibifire.
+- The viewer's MCP server: V-Sekai-fire/transport-godot-mcp, `main` (8d00a22).
+- The garment index for the taxonomy: V-Sekai-fire/3d-character-poseswap,
+  `main` (ee01bdb7).
+
+Steps:
+
+1. Godot: in an entities-godot checkout of `dev/csg-vertex-attributes`, run
+   `nix develop` with the `dev/linux-devshell` flake, then
+   `godot-scons target=editor`; run windows with `godot-host`. Set `G` to the
+   built `bin/godot.linuxbsd.editor.x86_64`.
+2. measure_guest:
+   `nix build github:sinew-mocap/measure/224a9ae#measure-guest-native`
+   (the generator and `bodies/measure_all.py` do this themselves;
+   `MEASURE_GUEST` or `MEASURE_FLAKE` override it).
+3. The rope: build interactor-geodesiac-path with CMake and set `ROPE` to its `bin/flip_geodesics`.
+4. `godot/setup_design.sh <contract-design-chibifire> <transport-godot-mcp>`.
+5. The quick start above, then `python3 bodies/sweep.py`,
+   `elixir bodies/flight.exs pre|post ...` and
+   `python3 bodies/frontier.py "note"`.
+6. Optional: the vision judge and part labels need an OpenAI-compatible vision
+   server (`NINFER_URL`, `NINFER_API_KEY`); the taxonomy needs a poseswap
+   checkout (`taxonomy/make_taxonomy.py <checkout> <measure_guest>`) and
+   `MEASURE_SCHEMA` set to measure's
+   `core/measure-schema/lean/MeasureSchema/BodyMeasurements.lean`.
+
+State when parked (2026-12-11): the dress builds and passes its gates on the
+reference body; over the 85 training bodies the frontier record (`CHANGELOG.md`)
+stands at 0 successes, with the sleeves (preflight), the peplum and skirt clash
+and the body clash as the open failures; the 24 validation bodies are untouched.
+Next: size the dress from the taxonomy's item descriptions (girths with ease,
+top line, hem and sleeve fractions in measure's fields) instead of its hand-set
+style numbers, and continue the frontier loop.
+
 ## Licence
 
 MIT; see `LICENSE`.

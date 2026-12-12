@@ -38,8 +38,9 @@ func run() -> void:
 	var full: ArrayMesh = out.mesh
 	if full != null and not OS.get_cmdline_user_args().has("--full"):
 		out.mesh = Build.simplify(full, OS.get_cmdline_user_args().has("--plant-uncapped"))
-		Build.write_obj(full, Build.dir() + "union-full.obj")
-		Build.write_obj(out.mesh, Build.dir() + "union-simplified.obj")
+		if not OS.get_cmdline_user_args().has("--no-write"): # the sweep runs many bodies at once
+			Build.write_obj(full, Build.dir() + "union-full.obj")
+			Build.write_obj(out.mesh, Build.dir() + "union-simplified.obj")
 		out.report = Build.report(out.mesh, parts)
 		out.report.ms = 0.0
 		print("simplified: %d -> %d triangles" % [Build.report(full, parts).triangles, out.report.triangles])
@@ -67,6 +68,8 @@ func run() -> void:
 	var seams: Dictionary = await Build.seams(root, parts)
 	var loose := seams.keys().filter(func(k): return seams[k] < 1.0)
 	print("seams (mm^3 shared with the part each hangs from): ", seams.keys().map(func(k): return "%s %.0f" % [k, seams[k]]))
+	var on_body: float = await Build.body_clash(root, out.mesh)
+	print("dress inside the body (CSG intersection with ANNY-SOMA-X): ", "no body (run body/from_measure.py)" if on_body < 0 else "%.0f mm^3" % on_body)
 	var clash: Dictionary = await Build.clashes(root, parts)
 	var bad := clash.keys().filter(func(k): return not clash[k].sewn)
 	print("clashes (unsewn parts sharing volume, CSG intersection): ", bad.map(func(k): return "%s %.0f mm^3" % [k, clash[k].mm3]) if not bad.is_empty() else "none")
@@ -86,6 +89,6 @@ func run() -> void:
 		printerr("the CSG union is empty")
 		quit(1)
 		return
-	var err := Build.export_glb(root, out.mesh, Build.dir() + "dress.glb")
+	var err := OK if OS.get_cmdline_user_args().has("--no-write") else Build.export_glb(root, out.mesh, Build.dir() + "dress.glb")
 	print("dress.glb: ", error_string(err))
 	quit(0 if err == OK else 1)

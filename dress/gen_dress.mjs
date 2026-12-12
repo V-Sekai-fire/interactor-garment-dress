@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync } from 'node:fs';
 import zlib from 'node:zlib';
 // Spike 6011: the dress as data. Units mm, Z up, the front faces -Y. Every
 // part is a stack of rings (low-poly, as the reference's quad rows) with a UV
@@ -63,129 +63,279 @@ function loftX(name, color, rows, y0, z0, { n = 12, body = false } = {}) {
 }
 
 const NAVY = '#1f2b5c', BLUE = '#2f6fbe', CREAM = '#dccbb8', ORANGE = '#e0784a', LIGHT_BLUE = '#5b93d6';
-// Shape parameters the orbit fit (../level2/fit.mjs) adjusts; DRESS_PARAMS (JSON) overrides any of them.
-const P = { puff: 1, sleeveX: 128, sleeveZ: 322, pleat: 1, collar: 1, skirt: 1, flare: 1, shoulderX: 58, cap: 1,
-  bod: [1, 1, 1, 1, 1], bodY: 1, sk: [1, 1, 1, 1, 1], skY: 1, sl: [1, 1, 1, 1, 1] };
-// DRESS_PARAMS keys: a name, or name.i for one entry of a per-ring list (bod.2 is the third bodice ring).
-for (const [k, v] of Object.entries(JSON.parse(process.env.DRESS_PARAMS ?? '{}'))) {
-  const [name, i] = k.split('.');
-  if (i === undefined) P[name] = v; else P[name][+i] = v;
+
+// ---- The person the dress is made for ----
+// The ANNY-SOMA-X body sinew-mocap/measure measured (../body: run body/from_measure.py first) and its values
+// (../body/measurements.json, cm). Every size below comes from these two and from the style ratios in P, so the
+// dress is remade for another body by measuring it.
+import { loadBody } from '../body/body.mjs';
+import { execFileSync } from 'node:child_process';
+// DRESS_BODY names a body of the dataset (../bodies/data/<name>.obj and its .measure.json from measure_guest);
+// without it, the reference body (../body).
+const BODY_NAME = process.env.DRESS_BODY;
+const BODY = BODY_NAME ? loadBody(new URL(`../bodies/data/${BODY_NAME}.obj`, import.meta.url)) : loadBody(new URL('../bodies/data/reference.obj', import.meta.url));
+const MSH = new URL(`../bodies/data/${BODY_NAME ?? 'reference'}.msh`, import.meta.url).pathname;
+// The tape: sinew-mocap/measure's measure_guest lays it round the torso at each height asked for and returns its
+// vertex loop (the guest's own torso loop and ring, `tape <mesh> <z,...>`). MEASURE_GUEST, or measure's flake.
+const GUEST = process.env.MEASURE_GUEST ?? execFileSync('nix', ['build', `${process.env.HOME}/src/measure-devshell#measure-guest-native`,
+  '--no-link', '--print-out-paths'], { encoding: 'utf8' }).trim() + '/bin/measure_guest';
+function tapes(zs) {
+  const out = execFileSync(GUEST, ['tape', MSH, zs.map((z) => z.toFixed(6)).join(',')], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  return out.trim().split('\n').filter((l) => l.startsWith('T\t')).map((l) => {
+    const [, z, len, ids] = l.split('\t');
+    return { z: +z, cm: len === 'none' ? null : +len, pts: ids ? ids.split(',').map((i) => BODY.V[+i]) : [] };
+  }).filter((t) => t.pts.length);
 }
+// The joints the body was exported with (the .msh's own: name and position, metres).
+function joints() {
+  const b = readFileSync(MSH); let o = 4;
+  const nv = b.readUInt32LE(o), nf = b.readUInt32LE(o + 4), nj = b.readUInt32LE(o + 8); o += 12;
+  const J = {};
+  for (let k = 0; k < nj; k++) { const n = b[o]; const name = b.toString('latin1', o + 1, o + 1 + n); o += 1 + n; J[name] = [0, 1, 2].map((i) => b.readDoubleLE(o + 8 * i)); o += 24; }
+  void nv; void nf;
+  return J;
+}
+const JOINTS = joints();
+const MEASURE = BODY_NAME ? JSON.parse(readFileSync(new URL(`../bodies/data/${BODY_NAME}.measure.json`, import.meta.url)))
+  : JSON.parse(readFileSync(new URL('../bodies/data/reference.measure.json', import.meta.url)));
+const M = MEASURE.fields;       // cm, the tape as measure_guest lays it on the body's surface
+const TAPE_AT = MEASURE.planes_m; // m, the height each tape is laid at
+const mm = (m) => m * 1000;
+// Tapes every 5 mm from below the hips to above the neck, laid once by the guest.
+const GRID = [];
+for (let z = TAPE_AT.hips - 0.01; z <= TAPE_AT.neck_w + 0.006; z += 0.005) GRID.push(+z.toFixed(4));
+const TAPES = tapes(GRID);
+const SHOULDER_X = M.shoulder_w / 2 / 100; // m, half the shoulder width (measure's shoulder_w)
+// The armpit: up from the bust tape, the last height before the tape takes in the arms too.
+let zArmpit = TAPE_AT.neck_w;
+for (const t of TAPES) if (t.z > TAPE_AT.bust && Math.max(...t.pts.map((q) => Math.abs(q[0]))) > SHOULDER_X + 0.03) { zArmpit = t.z - 0.005; break; }
+// Heights where measure laid its tapes, not planes found here.
+const zWaist = TAPE_AT.waist, zBust = TAPE_AT.bust, zHips = TAPE_AT.hips, zNeck = TAPE_AT.neck_w;
+export const LANDMARKS = { zArmpit, zWaist, zBust, zHips, zNeck, shoulderX: SHOULDER_X };
+
+// ---- Style, as ratios and ease (the reference's proportions; P overrides any) ----
+const P = {
+  ease: 6.5,        // mm off the body for the bodice, as poseswap's GarmentCodeData drape measured (0.65 cm)
+  sleeveEase: 7,    // mm off the arm (poseswap: 0.7 cm)
+  skirtEase: 12,    // mm, the least the skirt keeps off the hips and legs
+  skirtLength: 230 / 140,  // skirt length per waist-to-neck height: the reference's 230 mm to 140 mm
+  bell: [[0, 1], [0.13, 1.18], [0.30, 1.5], [0.52, 1.71], [0.74, 2.21], [0.87, 2.36]], // half-width per waist's, down the skirt
+  pleat: 0.12,      // the pleats' alternation at the hem
+  sleeveLength: 0.45, // of the upper arm (taken as 0.44 of measure's arm_length)
+  puff: [0, 16, 26, 14, 2], // mm the sleeve stands off its ease, top to cuff (the reference's profile)
+  collarDrop: 30, collarOut: 10, collarFront: 1.25,
+};
+for (const [k, v] of Object.entries(JSON.parse(process.env.DRESS_PARAMS ?? '{}'))) P[k] = v;
 export const PARAMS = P;
 const N = 16;  // rings of the bodice, collar and peplum
 const NS = 20; // rings of the skirt: ten pleats, as the reference's top view shows
 
-// Every part overlaps the cloth wall of the part it hangs from, or it is not
-// welded to the garment and would fall off (the cloth is 2.5 mm thick).
-const BODICE = [[300, 55, 42], [340, 59, 45], [385, 66, 52], [420, 61, 47], [440, 55, 42]]
-  .map(([z, rx, ry], i) => [z, rx * P.bod[i], ry * P.bod[i] * P.bodY]);
-loftZ('Bodice', NAVY, BODICE.map(([z, rx, ry]) => [z, ring(N, rx, ry)]));
-// The bodice's outer surface at height z: its rings are ruled, so linear.
-const bodiceAt = (z) => {
-  for (let i = 0; i + 1 < BODICE.length; i++) {
-    const [z0, x0, y0] = BODICE[i], [z1, x1, y1] = BODICE[i + 1];
-    if (z >= z0 && z <= z1) { const f = (z - z0) / (z1 - z0); return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f]; }
-  }
-  throw new Error(`no bodice at z ${z}`);
-};
-// A sailor collar over the shoulders, starting inside the bodice's top.
-const [nx, ny] = bodiceAt(438);
-// Narrow at the sides (under 55.5 mm), so it never reaches the sleeves (x 58).
-const COLLAR = [[438, nx - 0.2, ny - 0.2], [428, 52 * P.collar, 63 * P.collar], [424, 53 * P.collar, 66 * P.collar]];
-loftZ('Collar', CREAM, COLLAR.map(([z, rx, ry], i) => [z, ring(N, rx, ry, { amp: i === 2 ? 0.04 : 0 })]));
-// A short peplum, close over the skirt's waist (the reference has almost
-// none): its top laps the bodice at z 314, its rim stands clear of the skirt.
-const [px, py] = bodiceAt(308);
-const [qx, qy] = bodiceAt(314);
-loftZ('Peplum', NAVY, [
-  [314, ring(N, qx + 1, qy + 1)], [300, ring(N, 63, 50)], [292, ring(N, 66, 53, { front: 8, amp: 0.03 })],
-]);
-// The skirt: a bell, as the reference's front silhouette measures (its
-// half-width about 85 mm at z 222, 140 at z 103, curling in to 120 at z 84;
-// widened 8 mm below z 180 after the first silhouette check, IoU 0.845):
-// ten pleats that deepen towards the hem. Its waist starts 6 mm up inside the
-// bodice's wall (1 mm in from the outer surface), so it laps it.
-const [wx, wy] = bodiceAt(306);
-const SKIRT = [[300, 56, 0], [270, 66, 0.03], [230, 84, 0.06], [180, 96, 0.09], [130, 124, 0.11], [100, 132, 0.12]]
-  .map(([z, rx, amp], i) => [z, z === 300 ? rx : rx * P.skirt * P.sk[i - 1] * (z === 180 || z === 130 ? P.flare : 1), amp * P.pleat]);
-loftZ('Overskirt', BLUE, [[306, ring(NS, wx - 1, wy - 1)],
-  ...SKIRT.map(([z, rx, amp]) => [z, ring(NS, rx, z === 300 ? 43 : (rx - 12) * P.skY, { amp })])]);
-// The hem bands follow the skirt's line (above z 100) and curl in below it.
-const hr = (z) => P.skirt * P.sk[4] * (z >= 100 ? 132 - (z - 100) * (8 / 30) : 132 - (100 - z) * 0.6);
-const HEM = [[100, NAVY], [89, CREAM], [84, ORANGE], [80, NAVY], [70]];
-for (let i = 0; i < HEM.length - 1; i++) {
-  const [z0, col] = HEM[i], [z1] = HEM[i + 1];
-  // Each band starts 3 mm up inside the one above it (1 mm in), so they lap.
-  loftZ(`Hem${i + 1}`, col, [
-    [z0 + 3, ring(NS, hr(z0 + 3) - 1, hr(z0 + 3) - 13, { amp: 0.12 * P.pleat })],
-    [z0, ring(NS, hr(z0), hr(z0) - 12, { amp: 0.12 * P.pleat })],
-    [z1, ring(NS, hr(z1), hr(z1) - 12, { amp: 0.12 * P.pleat })],
-  ]);
-  parts.at(-1).band = [z0, z1]; // its stripe, without the lap
+// A body ring: n radii round the body's vertical axis (i = 0 at the front, -Y) that enclose the body over the band
+// of heights [z - below, z + above] (m), every edge outside it, each pushed out by `out` mm. Above the armpit only the
+// section within the shoulders counts; below it the torso's loop, not the arms'; below the hands (10 cm under the
+// hips line) only the legs are left, and both count, as a skirt goes round both. Returned in mm, about (cx, cy).
+let CY = null; // the rings' common centre (m): the waist's, so ruled rows between rings stay radial
+function bandPoints(z) {
+  // The tapes laid in the band; below the hips the hips tape (the legs hang inside it).
+  const zz = Math.max(z, TAPE_AT.hips);
+  let near = TAPES.filter((t) => Math.abs(t.z - zz) <= 0.0026);
+  if (!near.length) near = [TAPES.reduce((a, t) => (Math.abs(t.z - zz) < Math.abs(a.z - zz) ? t : a))];
+  return near.flatMap((t) => t.pts.filter((q) => Math.abs(q[0]) <= SHOULDER_X)).map((q) => [q[0], q[1]]);
 }
-// The petticoat is sewn inside the last hem band (its top ring is the band's
-// shape scaled 0.99, inside the band's wall) and hangs to a zigzag ruffle.
+function bodyRing(z, n, out, { below = 0, above = 0, phase = 0 } = {}) {
+  let pts = [];
+  for (let k = 0; k <= 8; k++) pts = pts.concat(bandPoints(z - below + (below + above) * k / 8));
+  const h = pts;
+  if (CY === null) CY = h.reduce((s, q) => s + q[1], 0) / h.length;
+  const ang = (i) => (i / n) * 2 * Math.PI + phase - Math.PI / 2;
+  // Circumscribe: each edge i..i+1 is a line; push it out until every hull point in its wedge is inside, then each
+  // vertex is where its two edges' lines meet (radius r_i). Start from the support distance in each edge's normal.
+  const sup = [];
+  for (let i = 0; i < n; i++) {
+    const a = (ang(i) + ang(i + 1)) / 2, d = [Math.cos(a), Math.sin(a)];
+    sup.push(Math.max(...h.map((q) => q[0] * d[0] + (q[1] - CY) * d[1])) + out / 1000);
+  }
+  const ring = [];
+  for (let i = 0; i < n; i++) {
+    const a1 = (ang(i - 1) + ang(i)) / 2, a2 = (ang(i) + ang(i + 1)) / 2;
+    const s1 = sup[(i - 1 + n) % n], s2 = sup[i];
+    // Intersection of x cos a1 + y sin a1 = s1 and x cos a2 + y sin a2 = s2.
+    const det = Math.cos(a1) * Math.sin(a2) - Math.sin(a1) * Math.cos(a2);
+    const x = (s1 * Math.sin(a2) - s2 * Math.sin(a1)) / det, y = (Math.cos(a1) * s2 - Math.cos(a2) * s1) / det;
+    ring.push([+mm(x).toFixed(2), +mm(y + CY).toFixed(2)]);
+  }
+  return ring;
+}
+const Z = (z) => +mm(z).toFixed(2);
+
+// Every part overlaps the cloth wall of the part it hangs from, or it is not welded to the garment and would fall
+// off (the cloth is 2.5 mm thick, so a part's outer surface sits WALL + ease off the body).
+const WALL = 2.5;
+// The bodice's rows, low to high; the bust tape can sit at the armpit on some bodies, so rows closer than 1 cm merge.
+const bodiceZ = [zWaist - 0.004, (zWaist + zBust) / 2, zBust, zArmpit - 0.01, (zArmpit + zNeck) / 2, zNeck]
+  .sort((p, q) => p - q).filter((z, k, a) => k === 0 || z - a[k - 1] >= 0.01);
+// A ring grown about its centre until its length is at least `cm` (a garment is the tape plus its ease).
+const ringLength = (r) => r.reduce((s, q, i) => s + Math.hypot(q[0] - r[(i + 1) % r.length][0], q[1] - r[(i + 1) % r.length][1]), 0) / 10;
+function atLeast(r, cm) {
+  const L0 = ringLength(r);
+  if (L0 >= cm) return r;
+  const cx = r.reduce((s, q) => s + q[0], 0) / r.length, cy = r.reduce((s, q) => s + q[1], 0) / r.length, k = cm / L0;
+  return r.map(([x, y]) => [+(cx + (x - cx) * k).toFixed(2), +(cy + (y - cy) * k).toFixed(2)]);
+}
+const easeCm = (mmOff) => 2 * Math.PI * mmOff / 10; // a ring mmOff further out is this much longer
+const TAPE_ROW = { [zWaist - 0.004]: M.waist, [zBust]: M.bust };
+loftZ('Bodice', NAVY, bodiceZ.map((z, k) => [Z(z), atLeast(bodyRing(z, N, P.ease + WALL, { below: k ? z - bodiceZ[k - 1] : 0.01, above: k + 1 < bodiceZ.length ? bodiceZ[k + 1] - z : 0 }),
+  (TAPE_ROW[z] ?? 0) + easeCm(P.ease + WALL))]));
+// The bodice's ring at any height between its rows: its rows are ruled, so linear.
+const bodiceAt = (zm) => {
+  const rows = part('Bodice').rings;
+  for (let k = 0; k + 1 < rows.length; k++) {
+    const z0 = rows[k][0][2], z1 = rows[k + 1][0][2];
+    if (zm >= z0 && zm <= z1) { const f = (zm - z0) / (z1 - z0); return rows[k].map((q, i) => [q[0] + (rows[k + 1][i][0] - q[0]) * f, q[1] + (rows[k + 1][i][1] - q[1]) * f]); }
+  }
+  throw new Error(`no bodice at z ${zm}`);
+};
+const grow = (ringPts, d) => { // push a ring's points d mm out from its centre
+  const cx = ringPts.reduce((s, q) => s + q[0], 0) / ringPts.length, cy = ringPts.reduce((s, q) => s + q[1], 0) / ringPts.length;
+  return ringPts.map(([x, y]) => { const l = Math.hypot(x - cx, y - cy) || 1; return [+(x + (x - cx) / l * d).toFixed(2), +(y + (y - cy) / l * d).toFixed(2)]; });
+};
+const zN = Z(zNeck), zW = Z(zWaist);
+// A sailor collar: from inside the bodice's neckline, out and down over the shoulders, longer at front and back.
+const collarLow = grow(bodiceAt(zN - P.collarDrop), P.collarOut).map(([x, y]) => [x, +(y * P.collarFront).toFixed(2)]);
+loftZ('Collar', CREAM, [[zN - 2, grow(bodiceAt(zN - 2), -1)], [zN - P.collarDrop, collarLow]]);
+// A short peplum over the waist, its top lapping the bodice.
+loftZ('Peplum', NAVY, [[zW + 14, grow(bodiceAt(zW + 14), -1)], [zW, grow(bodiceAt(zW), 8)], [zW - 8, grow(bodiceAt(zW), 13)]]);
+// The skirt: the reference's bell, scaled from this waist and as long as the reference's for this torso, and
+// never closer than skirtEase to the hips and legs.
+const L = (zN - zW) * P.skirtLength;
+const bellAt = (t) => { const b = P.bell; for (let k = 0; k + 1 < b.length; k++) if (t <= b[k + 1][0]) { const f = (t - b[k][0]) / (b[k + 1][0] - b[k][0]); return b[k][1] + (b[k + 1][1] - b[k][1]) * f; } return b.at(-1)[1] + (t - b.at(-1)[0]) * ((b.at(-1)[1] - b.at(-2)[1]) / (b.at(-1)[0] - b.at(-2)[0])); };
+const waistRing = bodiceAt(zW);
+const waistBase = bodyRing(zWaist, NS, P.ease + WALL);
+const waistR = Math.max(...waistRing.map(([x, y]) => Math.hypot(x, y)));
+// A skirt ring at t down the skirt: the waist's ring scaled by the bell, or the body's own ring plus ease, whichever is
+// further out at each angle.
+function skirtRing(t, amp, { curl = Math.max(0, t - 0.87) * 1.6 } = {}) {
+  const zm = zW - t * L;
+  const step = 0.11 * L / 1000; // the rows are about this far apart
+  const body = bodyRing(zm / 1000, NS, P.skirtEase + WALL, { below: step, above: step });
+  const k = bellAt(t) - curl;
+  const ref = waistBase.map(([x, y]) => [x * k, (y - mm(CY)) * k + mm(CY)]);
+  return body.map(([bx, by], i) => {
+    const [rx, ry] = ref[i];
+    const rb = Math.hypot(bx, by - mm(CY)), rr = Math.hypot(rx, ry - mm(CY));
+    // The bell's pleat, out on even rings and in on odd ones; never inside the body's ring.
+    const r = Math.max(rr * (1 + (i % 2 ? -amp : amp)), rb);
+    return [+(rx / rr * r).toFixed(2), +((ry - mm(CY)) / rr * r + mm(CY)).toFixed(2)];
+  });
+}
+const SKIRT_T = [0.13, 0.30, 0.52, 0.74, 0.87];
+loftZ('Overskirt', BLUE, [[zW + 6, bodyRing(zWaist + 0.006, NS, P.ease + WALL - 1)], [zW, skirtRing(0, 0)],
+  ...SKIRT_T.map((t) => [+(zW - t * L).toFixed(2), skirtRing(t, P.pleat * t / 0.87)])]);
+// Hem bands: the reference's stripes at the bottom of the skirt, each lapping the one above it.
+const HEM = [[0.87, NAVY], [0.917, CREAM], [0.939, ORANGE], [0.957, NAVY], [1.0]];
+for (let i = 0; i < HEM.length - 1; i++) {
+  const [t0, col] = HEM[i], [t1] = HEM[i + 1];
+  const lap = 3 / L;
+  loftZ(`Hem${i + 1}`, col, [
+    [+(zW - (t0 - lap) * L).toFixed(2), grow(skirtRing(t0 - lap, P.pleat), -1)],
+    [+(zW - t0 * L).toFixed(2), skirtRing(t0, P.pleat)],
+    [+(zW - t1 * L).toFixed(2), skirtRing(t1, P.pleat)],
+  ]);
+  parts.at(-1).band = [+(zW - t0 * L).toFixed(2), +(zW - t1 * L).toFixed(2)];
+}
+// The petticoat, sewn inside the last hem band, hangs below it to a zigzag ruffle.
 loftZ('Petticoat', CREAM, [
-  [76, ring(NS, 0.99 * hr(76), 0.99 * (hr(76) - 12), { amp: 0.12 * P.pleat })],
-  [44, ring(NS, 90, 80, { amp: 0.2, phase: Math.PI / NS })],
+  [+(zW - 0.965 * L).toFixed(2), grow(skirtRing(0.965, P.pleat), -2.2)],
+  [+(zW - 1.10 * L).toFixed(2), skirtRing(1.10, 0.2, { curl: 0.55 })],
 ]);
-// Puffed sleeves hanging from the shoulders, as in the reference: each is
-// lofted along its own axis, from inside the bodice at the shoulder down and
-// out, with a ruffled cuff sewn over its end. `arm` is the axis ../godot cuts
-// the arm's channel along.
+// The arms: each arm's centre line below the armpit, from its own loops, and its radius along that line.
+const unit = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+function armAxis(side) {
+  // The shoulder joint to the hand joint (the body is symmetric; only the left hand is exported, so the right is its mirror).
+  const sh = side > 0 ? JOINTS.RightArm : JOINTS.LeftArm;
+  const hand = side > 0 ? [-JOINTS.LeftHand[0], JOINTS.LeftHand[1], JOINTS.LeftHand[2]] : JOINTS.LeftHand;
+  const s0 = sh[0] * side > 0 ? sh : [-sh[0], sh[1], sh[2]];
+  const h0 = hand[0] * side > 0 ? hand : [-hand[0], hand[1], hand[2]];
+  return { c: s0, d: unit(h0.map((v, k) => v - s0[k])) };
+}
+// The arm's radius round the axis at point q (m): the furthest arm vertex within 1 cm along the axis and 7 cm of it
+// (arm vertices: on the arm's side of the shoulder line, so the torso beside the shoulder does not count).
+function armRadius(q, d, side) {
+  let r = 0;
+  for (const v of BODY.V) {
+    if (side * v[0] < SHOULDER_X - 0.005) continue;
+    const w = v.map((x, k) => x - q[k]);
+    const along = w[0] * d[0] + w[1] * d[1] + w[2] * d[2];
+    if (Math.abs(along) > 0.01) continue;
+    const perp = Math.hypot(w[0] - along * d[0], w[1] - along * d[1], w[2] - along * d[2]);
+    if (perp < 0.07 && perp > r) r = perp;
+  }
+  return r;
+}
+// Puffed sleeves from the shoulders, round each arm with sleeveEase plus the reference's puff, with a ruffled cuff.
+// `arm` is the axis ../godot opens the arm's way along, and `channel` the way's radius (mm).
 function loftAxis(name, color, p0, p1, rows, n = 12) {
   const d = unit(p1.map((v, k) => v - p0[k]));
   const V = [0, 1, 0];
   const U = unit([d[1] * V[2] - d[2] * V[1], d[2] * V[0] - d[0] * V[2], d[0] * V[1] - d[1] * V[0]]);
+  const W = unit([d[1] * U[2] - d[2] * U[1], d[2] * U[0] - d[0] * U[2], d[0] * U[1] - d[1] * U[0]]);
   const at = (t) => p0.map((v, k) => v + (p1[k] - v) * t);
   const rings = rows.map(([t, r, amp = 0]) => ring(n, r, r, { amp }).map(([a, b]) =>
-    at(t).map((v, k) => +(v + U[k] * a + V[k] * b).toFixed(2))));
+    at(t).map((v, k) => +(v + U[k] * a + W[k] * b).toFixed(2))));
   parts.push({ name, color, rings, arm: [p0, p1] });
 }
-const unit = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+const upperArm = 0.44 * M.arm_length / 100; // m
 for (const s of [1, -1]) {
   const side = s > 0 ? 'R' : 'L';
-  const p0 = [s * P.shoulderX, 0, 400], p1 = [s * P.sleeveX, 0, P.sleeveZ];
-  loftAxis(`Sleeve${side}`, CREAM, p0, p1, [[0, 22 * P.sl[0]], [0.12, 40 * P.puff * P.cap * P.sl[1]], [0.45, 50 * P.puff * P.sl[2]], [0.78, 38 * P.puff * P.sl[3]], [1, 26 * P.sl[4]]]);
-  loftAxis(`Cuff${side}`, LIGHT_BLUE, p0, p1, [[0.96, 27.5], [1.04, 31, 0.1], [1.12, 35, 0.18]]);
+  const { c, d } = armAxis(s);
+  // Start where the axis crosses the shoulder line (x = shoulder_w / 2), inside the bodice; run sleeveLength down it.
+  const back = (c[0] - s * SHOULDER_X) / d[0];
+  const q0 = c.map((v, k) => v - back * d[k]);
+  const q1 = q0.map((v, k) => v + d[k] * upperArm * P.sleeveLength);
+  const p0 = q0.map(mm), p1 = q1.map(mm);
+  // The arm's radius along the sleeve, each ring enclosing its stretch of arm to the neighbouring rings.
+  const T = [0, 0.25, 0.5, 0.75, 1];
+  const local = (t) => mm(armRadius(q0.map((v, k) => v + (q1[k] - v) * t), d, s));
+  const radii = T.map((t, i) => Math.max(...[-0.125, 0, 0.125].map((dt) => local(Math.min(1.1, Math.max(0, t + dt))))));
+  const circ = 1 / Math.cos(Math.PI / 12); // a 12-gon round its circle
+  loftAxis(`Sleeve${side}`, CREAM, p0, p1, T.map((t, i) => [t, (radii[i] + P.sleeveEase + WALL) * circ + P.puff[i]]));
+  parts.at(-1).channel = +(Math.max(...radii) + P.sleeveEase).toFixed(2);
+  const rc = (radii[4] + P.sleeveEase + WALL) * circ + P.puff[4];
+  loftAxis(`Cuff${side}`, LIGHT_BLUE, p0, p1, [[0.96, rc - 1.2], [1.04, rc + 3, 0.1], [1.12, rc + 7, 0.18]]);
 }
-// Four buttons, each starting 1.5 mm inside the bodice's wall.
+// Four buttons down the bodice's front, each starting 1.5 mm inside its wall.
 for (let i = 0; i < 4; i++) {
-  const z = 324 + i * 17;
-  const yb = +(-(bodiceAt(z)[1] - 1.5)).toFixed(2);
+  const z = +(zW + 20 + i * (Z(zBust) - zW - 20) / 3.5).toFixed(2);
+  const yb = +(bodiceAt(z)[0][1] + 1.5).toFixed(2);
   loftZ(`Button${i + 1}`, ORANGE, [], { body: true });
   parts.pop();
-  c('solid.cylinder', { diameter: 7, height: 5.5, base: [0, yb, z], axis: [0, -1, 0],
+  c('solid.cylinder', { diameter: 10, height: 6, base: [0, yb, z], axis: [0, -1, 0],
     operation: 'new', body_name: `Button${i + 1}`, name: `Button${i + 1}` });
   parts.push({ name: `Button${i + 1}`, color: ORANGE, body: true,
-    rings: [yb, yb - 5.5].map((y) => ring(12, 3.5, 3.5).map(([a, b]) => [a, y, +(b + z).toFixed(2)])) });
+    rings: [yb, yb - 6].map((y) => ring(12, 5, 5).map(([a, b]) => [a, y, +(b + z).toFixed(2)])) });
 }
-// The bow lies on the collar's front slope, as in the reference. Its frame:
-// X across, s down the slope, n out of the collar (forward and up). The knot
-// sinks 1.2 mm into the collar (sewn); the loops and tails start inside the
-// knot (sewn) and keep 1.5 mm off the collar and off each other.
+// The bow on the collar's front slope: its frame is X across, s down the slope, n out of the collar.
 const add = (a, b, k = 1) => a.map((v, i) => +(v + k * b[i]).toFixed(3));
-const cTop = [0, -COLLAR[0][2], COLLAR[0][0]], cMid = [0, -COLLAR[1][2], COLLAR[1][0]];
-const S = unit([0, cMid[1] - cTop[1], cMid[2] - cTop[2]]); // down the slope
-const NRM = [0, S[2], -S[1]];                              // out of it: forward and up
+const colTop = part('Collar').rings[0][0], colLow = part('Collar').rings[1][0];
+const S = unit([0, colLow[1] - colTop[1], colLow[2] - colTop[2]]);
+const NRM = [0, S[2], -S[1]];
 const X = [1, 0, 0];
-const C = add(cTop, S, 0.5 * Math.hypot(cMid[1] - cTop[1], cMid[2] - cTop[2]));
-// A ring of n points around `centre` in the plane of axes u and v (radii ru, rv).
+const C = add(colTop, S, 0.5 * Math.hypot(colLow[1] - colTop[1], colLow[2] - colTop[2]));
 const ringIn = (n, centre, u, v, ru, rv) => ring(n, ru, rv).map(([a, b]) => add(add(centre, u, a), v, b));
+const BOW = 1.6; // the bow's size against the reference's (a person's collar, not a doll's)
 parts.push({ name: 'BowKnot', color: LIGHT_BLUE, body: true,
-  rings: [-1.2, 7].map((d) => ringIn(12, add(C, NRM, d), X, S, 8, 8)) });
+  rings: [-1.2, 7 * BOW].map((dd) => ringIn(12, add(C, NRM, dd), X, S, 8 * BOW, 8 * BOW)) });
 for (const sx of [1, -1]) {
   const side = sx > 0 ? 'R' : 'L';
   parts.push({ name: `BowLoop${side}`, color: LIGHT_BLUE, body: true,
     rings: [[2, 3, 4], [10, 4, 9], [20, 3, 11], [26, 1.5, 6]]
-      .map(([x, rn, rs]) => ringIn(12, add(add(C, X, sx * x), NRM, 5.5), NRM, S, rn, rs)) });
-  // A tail: down the slope from under the knot, then hanging straight down.
-  const p0 = add(add(C, X, sx * 2.5), NRM, 3);
-  const pEnd = add(p0, S, 22);
+      .map(([x, rn, rs]) => ringIn(12, add(add(C, X, sx * x * BOW), NRM, 5.5 * BOW), NRM, S, rn * BOW, rs * BOW)) });
+  const p0 = add(add(C, X, sx * 2.5 * BOW), NRM, 3 * BOW);
+  const pEnd = add(p0, S, 22 * BOW);
   const FWD = [0, -1, 0], DOWN = [0, 0, -1];
   parts.push({ name: `BowTail${side}`, color: LIGHT_BLUE, body: true,
-    rings: [...[6.5, 14, 22].map((d) => ringIn(8, add(p0, S, d), X, NRM, 2, 1.5)),
-      ...[8, 16].map((d) => ringIn(8, add(pEnd, DOWN, d), X, FWD, 2.2, 1.5))] });
+    rings: [...[6.5, 14, 22].map((dd) => ringIn(8, add(p0, S, dd * BOW), X, NRM, 2 * BOW, 1.5 * BOW)),
+      ...[8, 16].map((dd) => ringIn(8, add(pEnd, DOWN, dd * BOW), X, FWD, 2.2 * BOW, 1.5 * BOW))] });
 }
 
 // Lazy unwrapping, as the reference does it: the 64 x 64 texture is four

@@ -1,0 +1,73 @@
+{
+ "g0-a0.5-w0.5-h0.5-m1-front.png": {
+  "semantic_consistency": 8,
+  "perceptual_quality": 7,
+  "defects": [
+   "The cream sailor collar is flattened into a thin band, losing the reference's fuller collar shape.",
+   "The bodice is flatter and lacks the reference's puffed navy volume and blue vertical piping.",
+   "The neck bow is small and appears slightly detached from the collar.",
+   "Minor gaps between the sleeve cuffs and the arms at the shoulders."
+  ],
+  "overall": 7.48
+ },
+ "g0-a0.75-w1-h1-m0.5-front.png": {
+  "semantic_consistency": 6,
+  "perceptual_quality": 5,
+  "defects": [
+   "Sleeves are tiny shoulder caps that do not cover the arms, leaving a large gap between the sleeve and the arm (reference had puffed sleeves around the arms).",
+   "The front collar bow is reduced to a thin ribbon instead of the large light-blue bow in the reference.",
+   "A blue rectangular patch/seam artifact appears at the waist where the bodice meets the skirt.",
+   "The skirt is a flat light-blue cone rather than the reference's bell shape, with the navy/cream/orange stripes only as a thin hem band.",
+   "Faceted low-poly shading and visible seams throughout the garment."
+  ],
+  "overall": 5.48
+ },
+ "g1-a0.5-w0.5-h1-m0-front.png": {
+  "semantic_consistency": 6,
+  "perceptual_quality": 5,
+  "defects": [
+   "Sleeves are short shoulder caps that float above the arms, leaving the upper arms bare instead of wrapping the arms like the reference's puffed cream sleeves.",
+   "The cream sailor collar is reduced to a thin band across the shoulders; the neck is mostly exposed grey rather than a proper collar with bow.",
+   "Bodice and skirt are a lighter sky-blue instead of the reference's navy/deep blue, causing a clear color mismatch.",
+   "Flat, faceted low-poly panels with hard shading make the garment look like un-fitted sheets rather than a properly built 3D dress.",
+   "The under-skirt petticoat is pinkish rather than the reference's cream, and the hem stripe band sits slightly loose at the waist."
+  ],
+  "overall": 5.48
+ },
+ "g1-a0.5-w0-h0.5-m0.5-front.png": {
+  "semantic_consistency": 6,
+  "perceptual_quality": 4,
+  "defects": [
+   "Puffed sleeves are detached and float at the shoulders instead of fitting around the arms, leaving the grey upper arms exposed.",
+   "Bodice is too small and loose, creating gaps between the dress and the torso/shoulders.",
+   "Skirt and petticoat are flat, faceted cones with broken shading; the cream petticoat reads as a flat band rather than a ruffled underlayer.",
+   "Overall poor fit to the mannequin: skirt hangs too short and the garment does not conform to the body.",
+   "Faceted, low-poly shading across sleeves, skirt and hem."
+  ],
+  "overall": 4.9
+ },
+ "g1-a0.75-w1-h0-m0.5-front.png": {
+  "semantic_consistency": 7,
+  "perceptual_quality": 5,
+  "defects": [
+   "Sleeves misaligned with the outstretched arms: the cream puffs sit at the shoulders while the grey forearms extend outward, leaving the arms bare and creating a gap between sleeve and arm.",
+   "Boxy, flat bodice that does not follow the torso, with a flat front panel and visible low-poly facets.",
+   "Skirt is a flat bell that does not wrap the body; the legs protrude awkwardly from under it and there is a gap at the hem.",
+   "Neck collar and light-blue bow are small and appear slightly detached from the top of the bodice.",
+   "Faceted, flat shading across the sleeves and skirt gives a crude low-poly look."
+  ],
+  "overall": 5.92
+ },
+ "reference-front.png": {
+  "semantic_consistency": 7,
+  "perceptual_quality": 4,
+  "defects": [
+   "The bodice is a flat rectangular slab that does not conform to the torso, leaving the shoulders and sides of the body exposed and creating a gap between garment and body.",
+   "The puffed sleeves are detached blobs resting on the upper arms with a visible gap to the bare forearms; they do not wrap around the arms.",
+   "The cream collar and light-blue neck bow are thin and float above the neck rather than seating on the body.",
+   "The waistline of the skirt does not align with the body's waist, so the hem and petticoat appear to float.",
+   "Flat, faceted low-poly shading and uniform lighting make the dress read like a 2D decal pasted onto the figure instead of a fitted 3D garment."
+  ],
+  "overall": 5.29
+ }
+}

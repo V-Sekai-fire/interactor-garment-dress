@@ -23,7 +23,10 @@ planted control which must fail.
 ## Quick start
 
 ```sh
-# the parts, their rings and UV rule; also writes dress/dress.png
+# the people: ANNY bodies over a phenotype grid, each measured by sinew-mocap/measure's measure_guest
+python3 bodies/make_bodies.py       # uvx --with anny --with torch --with pyyaml --with roma --with pillow
+python3 bodies/measure_all.py       # MEASURE_GUEST, or measure's flake (#measure-guest-native)
+# the parts, sized from the body's tapes (DRESS_BODY=name, default reference)
 node dress/gen_dress.mjs > dress/dress.json
 cd godot
 ./setup_design.sh /path/to/contract-design-chibifire /path/to/transport-godot-mcp
@@ -38,6 +41,16 @@ godot --path . --script viewer.gd
 `dress.gd` exits 1 if a gate fails. The viewer also serves MCP on
 `http://127.0.0.1:8789/mcp`, so a script or agent can rebuild, move the
 camera and take screenshots in the running window.
+
+## On every body
+
+`bodies/sweep.py` rebuilds the dress for each of the 109 bodies (gender, two
+adult ages, weight, height and muscle at three levels each) from that body's
+tapes, and runs every gate with the body inside it, so no body is left out of
+the fit. `godot/shots.gd` renders a body wearing its dress, and
+`level2/judge.py` scores renders against the reference with the local vision
+model, EditScore style (semantic consistency and perceptual quality, 0 to 10,
+with the defects it sees).
 
 ## Gates
 

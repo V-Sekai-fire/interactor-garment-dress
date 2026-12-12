@@ -20,7 +20,8 @@ static func dir() -> String:
 	return ProjectSettings.globalize_path("res://")
 
 static func source() -> String:
-	return dir() + "../dress/dress.json"
+	var env := OS.get_environment("DRESS_JSON")
+	return env if env != "" else dir() + "../dress/dress.json"
 
 static func load_parts() -> Array:
 	var data = JSON.parse_string(FileAccess.get_file_as_string(source()))
@@ -155,7 +156,7 @@ static func union(host: Node, parts: Array) -> Dictionary:
 			var pts := []
 			for k in 12:
 				var ang := TAU * k / 12
-				var p: Vector3 = c + (u * cos(ang) + w * sin(ang)) * ARM
+				var p: Vector3 = c + (u * cos(ang) + w * sin(ang)) * float(q.get("channel", ARM))
 				pts.append([p.x, p.y, p.z])
 			tube_rings.append(pts)
 		var tube := {"name": "Arm" + q.name.right(1), "color": parts[bodice].color, "uv": parts[bodice].uv,
@@ -198,7 +199,13 @@ static func report(mesh: ArrayMesh, parts: Array) -> Dictionary:
 	rep.bones = bones.keys()
 	# Wearable: a line up the body's axis and a line out along each arm must cross no triangle.
 	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(verts.size()))
-	var lines := {"Body": [Vector3(0, -0.2, 0), Vector3(0, 0.7, 0)]}
+	# The body's line runs up its vertical axis from below the dress to above it.
+	var zs := []
+	for q in parts:
+		for r in q.rings:
+			for p in r:
+				zs.append(float(p[2]))
+	var lines := {"Body": [Vector3(0, zs.min() * 0.001 - 0.05, 0), Vector3(0, zs.max() * 0.001 + 0.05, 0)]}
 	for q in parts:
 		if q.has("arm") and q.name.begins_with("Sleeve"):
 			# From the shoulder joint inside the body, out along the sleeve's axis past the cuff.
@@ -477,3 +484,55 @@ static func pole_uvs(corners: Array) -> Array:
 		out.append(Vector2((puzzle.margin_mm + col * puzzle.square_mm) / puzzle.page_mm[0],
 			(puzzle.margin_mm + row * puzzle.square_mm) / puzzle.page_mm[1]))
 	return out
+
+# The person the dress is made for: ../body/anny-soma-x.obj (ANNY-SOMA-X as sinew-mocap/measure measured it; metres,
+# Z up, front -Y; written by body/from_measure.py), in Godot's frame. null if it is not there.
+static func body_mesh() -> ArrayMesh:
+	var name := OS.get_environment("DRESS_BODY")
+	var f := FileAccess.open(dir() + ("../bodies/data/%s.obj" % name if name != "" else "../body/anny-soma-x.obj"), FileAccess.READ)
+	if f == null:
+		return null
+	var vs := PackedVector3Array()
+	var idx := PackedInt32Array()
+	while not f.eof_reached():
+		var line := f.get_line()
+		if line.begins_with("v "):
+			var c := line.split(" ")
+			vs.append(Vector3(float(c[1]), float(c[3]), -float(c[2])))
+		elif line.begins_with("f "):
+			var c := line.split(" ")
+			idx.append_array([int(c[1]) - 1, int(c[3]) - 1, int(c[2]) - 1]) # the frame change keeps winding; Godot's front is clockwise
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vs
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return m
+
+# The dress on the person: the volume (mm^3) the dress and the body share, by CSG intersection. 0 means no part of the
+# body is inside the cloth; the dress must never clip the body (the fit changes the dress, never the body).
+static func body_clash(host: Node, dress: ArrayMesh) -> float:
+	var body := body_mesh()
+	if body == null or dress == null:
+		return -1.0
+	var csg := CSGCombiner3D.new()
+	csg.visible = false
+	var a := CSGMesh3D.new()
+	a.mesh = dress
+	var b := CSGMesh3D.new()
+	b.mesh = body
+	b.operation = CSGShape3D.OPERATION_INTERSECTION
+	csg.add_child(a)
+	csg.add_child(b)
+	host.add_child(csg)
+	await host.get_tree().process_frame
+	await host.get_tree().process_frame
+	var ms: Array = csg.get_meshes()
+	var vol := 0.0
+	if ms.size() > 1 and ms[1] != null and ms[1].get_surface_count() > 0:
+		var f: PackedVector3Array = ms[1].get_faces()
+		for t in range(0, f.size(), 3):
+			vol += f[t].dot(f[t + 1].cross(f[t + 2]))
+	csg.queue_free()
+	return absf(vol) / 6.0 * 1e9

@@ -1,0 +1,29 @@
+{
+ "source": "sinew-mocap/measure core/measure-schema/lean/MeasureSchema/AnnySomaX.lean (local dev/lean-guest 2c4d1b8)",
+ "body": "measure docs/anny-soma-x.usda",
+ "units": "cm, angles in degrees",
+ "precedence": "annySomaXFrontier over annySomaXGeodesic over annySomaXPartial",
+ "fields": {
+  "arm_length": 47.2983,
+  "arm_pose_angle": 43.9,
+  "armscye_depth": 26.6,
+  "back_width": 30.57,
+  "bum_points": 39.9,
+  "bust": 71.3415,
+  "bust_points": 32.77,
+  "head_l": 23.37,
+  "height": 156.7366,
+  "hip_back_width": 37.41,
+  "hip_inclination": -13.07,
+  "hips": 86.8116,
+  "leg_circ": 51.75,
+  "neck_w": 35.31,
+  "shoulder_incl": 29.06,
+  "shoulder_w": 33.76,
+  "underbust": 62.9899,
+  "vert_bust_line": 21.37,
+  "waist": 63.057,
+  "waist_back_width": 27.96,
+  "wrist": 13.69
+ }
+}

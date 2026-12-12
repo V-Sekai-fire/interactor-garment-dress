@@ -50,14 +50,35 @@ The texture is ours: 64 x 64, one vertical gradient column a colour (navy,
 blue, cream, white, gold, light blue), and stripe rows (navy, white, orange)
 at the bottom of the skirt column.
 
+Shading is our toon shader, MToon (the Godot-MToon-Shader of the
+model-explorer addon, the one the stream avatar uses): the texture as
+`_MainTex`, a shade colour a material, one white sun. The spike renders with
+it in the desk's Godot as a checking tool; what draws glTF in the browser
+client is open in `docs/tech-inventory.md`.
+
 ## Gate (written before the run)
 
-One level: the dress rendered from the reference thumbnail's camera, beside
-the thumbnail.
+Colour is held to the colour checker rule (the `toon-to-pbr-chart` method):
+nothing is scored against the reference until the renderer passes the chart.
 
-- [ ] Success: the mean CIEDE2000 colour difference of each region (bodice,
-  skirt, hem bands, sleeves, petticoat, bow) to the same region of the
-  thumbnail is at most 10, and the dress has at most 3,572 triangles.
+Level 1, the chart through MToon:
+
+- [ ] Success: the 24 patches of the ColorChecker Classic (Lab D50, the
+  Lab-consistent sRGB column of `colorchecker2005.csv`), each a 4 x 4 texture
+  used as `_MainTex` and `_ShadeTexture` with `_Color` white and the dress's
+  shade colour encoded with `linear_to_srgb()`, rendered lit (sun from the
+  front) and shaded (sun from behind), one Godot process a configuration:
+  CIEDE2000 mean at most 2 for both, against the patch (lit) and the patch
+  times the shade factor in linear light (shade).
+- [ ] Planted lane: the shade colour passed raw, not sRGB-encoded, must miss
+  (the method measured mean dE00 5 to 10 for that mistake).
+
+Level 2, the dress, only after level 1 passes:
+
+- [ ] Success: rendered with MToon from the reference thumbnail's camera, the
+  mean CIEDE2000 of each region (bodice, skirt, hem bands, sleeves, petticoat,
+  bow) to the same region of the thumbnail is at most 10, and the dress has at
+  most 3,572 triangles.
 - [ ] Planted lane: the same mesh with the UV rule off (every vertex of a part
   at its column's middle row) must miss the colour target on the hem bands.
 
@@ -66,6 +87,7 @@ the thumbnail.
 - [ ] Build `solidcraft-cli` and loft one skirt tier from a script.
 - [ ] Script every part; export.
 - [ ] Apply the UV rule and draw the texture; bake to glTF.
-- [ ] Render beside the thumbnail and score.
+- [ ] Pass the chart through MToon (level 1).
+- [ ] Render the dress with MToon beside the thumbnail and score (level 2).
 
 Not measured: anything above; this is the plan.

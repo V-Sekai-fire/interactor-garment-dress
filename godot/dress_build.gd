@@ -371,8 +371,13 @@ static func seams(host: Node, parts: Array) -> Dictionary:
 # error cap: the planted control, which deviation.py must fail.
 const SIMPLIFY_ERROR := 0.0025
 static func simplify(mesh: ArrayMesh, uncapped := false) -> ArrayMesh:
+	# The union comes back with a flat normal on every face (faceted). Drop the normals and tangents first, so
+	# corners that agree on position, UVs, colour and weights merge, and smooth normals are made after the LOD.
+	var raw := mesh.surface_get_arrays(0)
+	raw[Mesh.ARRAY_NORMAL] = null
+	raw[Mesh.ARRAY_TANGENT] = null
 	var st := SurfaceTool.new()
-	st.create_from(mesh, 0)
+	st.create_from_arrays(raw)
 	st.index()
 	var arrays := st.commit_to_arrays()
 	if uncapped:
@@ -384,9 +389,10 @@ static func simplify(mesh: ArrayMesh, uncapped := false) -> ArrayMesh:
 		var st2 := SurfaceTool.new()
 		st2.create_from_arrays(arrays)
 		arrays[Mesh.ARRAY_INDEX] = st2.generate_lod(SIMPLIFY_ERROR, 3)
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return out
+	var smooth := SurfaceTool.new()
+	smooth.create_from_arrays(arrays)
+	smooth.generate_normals() # smooth: each vertex the area-weighted mean of the faces that share it
+	return smooth.commit()
 
 # Write a mesh's triangles as OBJ (m), for measuring one against another outside Godot.
 static func write_obj(mesh: ArrayMesh, path: String) -> void:

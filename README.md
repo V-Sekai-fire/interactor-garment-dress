@@ -179,7 +179,7 @@ Gates, each with a planted control that must fail:
 | No clashes: no other pair of parts shares volume (CSG intersection) | none | `clash` bow loops into the collar |
 | Welded: the union is one connected piece | 1 | `loose`: 5 |
 | UVs: every vertex's texel is its part's colour | 0 misses | `shift` one column: 11 parts miss |
-| Simplified union within 2.5 mm of the full one, at most 3,572 triangles | 3,498, max 1.78 mm | `uncapped` simplifier: 12.9 mm |
+| Simplified union within 2.5 mm of the full one, at most 3,572 triangles | 3,340, max 2.09 mm | `uncapped` simplifier: 12.9 mm |
 | Colour checker through the dress's material (`chart.gd`) | lit 0.31, shade 0.19 | textures read as linear: 18.03, 14.94 |
 | UV2 through CSG: the PuzzlePole decodes all round (`puzzle.gd`) | 1,686 corners, 48 of 48 | UV2 dropped: 0 corners |
 | Level 2: each region's dE00 to the thumbnail at most 10 | 3.66 to 6.79 | UV rule off: hem bands 26.2, bow 34.1 |
@@ -197,11 +197,13 @@ on the chart: a scan of 0.1 to 1 by 0.01 has its minimum at 0.32, and 1/pi
 gives lit 0.31 (max 2.89, cyan's gamut clip) and shade 0.19; the record is
 `godot/chart.json`. The viewer and level 2 use that light.
 
-The union is 6,482 triangles; Manifold's cut seams leave fans of thin
-triangles, and meshoptimizer (Godot's `SurfaceTool.generate_lod`, error cap
-0.0025 of the dress's size, about 1.4 mm) brings it to 3,498, measured against
-the full union both ways by `godot/deviation.py` (trimesh). Godot's own first
-LOD level has no cap and moves the sleeves by up to 12.9 mm.
+The union is 6,482 triangles; Manifold's cut seams leave fans of thin triangles,
+and meshoptimizer (Godot's `SurfaceTool.generate_lod`, error cap 0.0025 of the
+dress's size, about 1.4 mm) brings it to 3,340 with smooth normals (the union
+comes back with a flat normal on every face, so the normals are dropped before
+merging corners and made again after), measured against the full union both ways
+by `godot/deviation.py` (trimesh). Godot's own first LOD level has no cap and
+moves the sleeves by up to 12.9 mm.
 
 Level 2 (`godot/level2.gd`, records in `level2/`): the dress is drawn with the
 checked material and light, from the front, at the thumbnail's 1920 x 1080, then

@@ -1,6 +1,6 @@
 {
  "lane": "dress",
- "corners": 1686,
+ "corners": 1680,
  "outside": 0,
  "around": [
   0,
@@ -153,7 +153,7 @@
    ]
   },
   "dress-225.png": {
-   "corners": 255,
+   "corners": 250,
    "outside the pole": 0,
    "around": [
     11,
@@ -190,7 +190,7 @@
    ]
   },
   "dress-315.png": {
-   "corners": 206,
+   "corners": 205,
    "outside the pole": 0,
    "around": [
     0,

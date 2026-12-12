@@ -204,19 +204,19 @@ the full union both ways by `godot/deviation.py` (trimesh). Godot's own first
 LOD level has no cap and moves the sleeves by up to 12.9 mm.
 
 Level 2 (`godot/level2.gd`, records in `level2/`): the dress is drawn with the
-checked material and light, from the front, at the thumbnail's 1920 x 1080,
-then again as part IDs for exact region masks; each region's mean colour is
-compared with the thumbnail inside hand-placed boxes (`level2/regions.json`,
-drawn on `level2/regions.png`). The thumbnail is Sketchfab's public picture of
-the model, fetched for this measurement and not redistributed in the engine.
-The silhouette check (`level2/silhouette.py`) cuts the reference's shape with
-GrabCut. The first shape matched at IoU 0.639: the reference has hanging
-puffed sleeves, a short peplum and a bell skirt, ours had horizontal sleeves,
-a flared peplum and a wide cone. Reshaped from the measured half-widths, it is
-0.884, and the cream was darkened to the reference's (`#DCCBB8`; the sleeves
-were 10.7 before).
+checked material and light, from the front, at the thumbnail's 1920 x 1080, then
+again as part IDs for exact region masks; each region's mean colour is compared
+with the thumbnail inside hand-placed boxes (`level2/regions.json`). The
+thumbnail is MinionsArt's public Sketchfab picture of the model, with no licence
+given: `level2/fetch_thumbnail.sh` fetches it for the measurement, and it and
+every image made from it stay out of the repository. The silhouette check
+(`level2/silhouette.py`) cuts the reference's shape with GrabCut. The first
+shape matched at IoU 0.639: the reference has hanging puffed sleeves, a short
+peplum and a bell skirt, ours had horizontal sleeves, a flared peplum and a wide
+cone. Reshaped from the measured half-widths, it is 0.884, and the cream was
+darkened to the reference's (`#DCCBB8`; the sleeves were 10.7 before).
 
-![Ours (left) and the reference thumbnail (right)](level2/side-by-side.png)
+![Ours, as level 2 renders it](level2/render-front.png)
 
 The PuzzlePole (`godot/make_puzzlepole.py`, calib-targets 0.18; the
 PuzzleBoard pattern, CC0, wrapped seamlessly round a cylinder, 48 squares

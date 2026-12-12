@@ -137,13 +137,14 @@ Steps:
    `MEASURE_SCHEMA` set to measure's
    `core/measure-schema/lean/MeasureSchema/BodyMeasurements.lean`.
 
-State when parked (2026-12-11): the dress builds and passes its gates on the
-reference body; over the 85 training bodies the frontier record (`CHANGELOG.md`)
-stands at 0 successes, with the sleeves (preflight), the peplum and skirt clash
-and the body clash as the open failures; the 24 validation bodies are untouched.
-Next: size the dress from the taxonomy's item descriptions (girths with ease,
-top line, hem and sleeve fractions in measure's fields) instead of its hand-set
-style numbers, and continue the frontier loop.
+State when parked (2026-12-11): on the reference body the dress is one welded
+piece and open at the neck, hem and cuffs, but still shares 3,146 mm^3 with the
+body (the sleeves and bodice at the shoulders). Over the 85 training bodies the
+frontier record (`CHANGELOG.md`) stands at 0 successes; the open failures are
+the sleeves (preflight), the peplum and skirt clash and the body clash. The 24
+validation bodies are untouched. Next: size the dress from the taxonomy's item
+descriptions (girths with ease, top line, hem and sleeve fractions in measure's
+fields) instead of its hand-set style numbers, and continue the frontier loop.
 
 ## Licence
 

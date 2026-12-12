@@ -24,7 +24,7 @@ planted control which must fail.
 
 ```sh
 # the people: ANNY bodies over a phenotype grid, each measured by sinew-mocap/measure's measure_guest
-python3 bodies/make_bodies.py       # uvx --with anny --with torch --with pyyaml --with roma --with pillow
+# the parts, sized from the body's tapes (DRESS_BODY=name; default: reference)
 python3 bodies/measure_all.py       # MEASURE_GUEST, or measure's flake (#measure-guest-native)
 # the parts, sized from the body's tapes (DRESS_BODY=name, default reference)
 node dress/gen_dress.mjs > dress/dress.json

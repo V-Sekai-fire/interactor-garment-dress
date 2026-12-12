@@ -56,7 +56,8 @@ func run() -> void:
 	var c := box.get_center()
 	var dist := box.size.y * 2.1
 	var name := OS.get_environment("DRESS_BODY")
-	for view in [["front", 0.0], ["three-quarter", 35.0]]:
+	var views := [["front", 0.0]] if a.has("--front-only") else [["front", 0.0], ["three-quarter", 35.0]]
+	for view in views:
 		var yaw := deg_to_rad(view[1])
 		cam.position = c + Vector3(sin(yaw), 0.12, cos(yaw)) * dist
 		cam.look_at_from_position(cam.position, c)

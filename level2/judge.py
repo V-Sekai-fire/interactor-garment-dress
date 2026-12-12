@@ -10,7 +10,7 @@ import base64, io, json, math, os, re, sys, urllib.request
 from PIL import Image
 
 URL = os.environ.get("NINFER_URL", "http://127.0.0.1:8080/v1") + "/chat/completions"
-KEY = os.environ["NINFER_API_KEY"]
+KEY = os.environ.get("NINFER_API_KEY", "")
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def data_url(path, crop=None, size=768):
@@ -34,13 +34,13 @@ Score image 2 on two axes, each 0 to 10:
 List the concrete defects you see, most severe first.
 Answer with only this JSON: {"semantic_consistency": n, "perceptual_quality": n, "defects": ["...", ...]}"""
 
-def judge(render):
+def judge(render, crop_render=(480, 0, 1440, 1080)):
     ref = os.path.join(HERE, "thumbnail.jpeg")
     body = {"model": "bonsai2-27b-heretic", "max_tokens": 6000, "temperature": 0.2,
             "messages": [{"role": "user", "content": [
                 {"type": "text", "text": PROMPT},
                 {"type": "image_url", "image_url": {"url": data_url(ref, crop=(560, 60, 1360, 1060))}},
-                {"type": "image_url", "image_url": {"url": data_url(render, crop=(480, 0, 1440, 1080))}}]}]}
+                {"type": "image_url", "image_url": {"url": data_url(render, crop=crop_render)}}]}]}
     req = urllib.request.Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json", "Authorization": "Bearer " + KEY})
     msg = json.load(urllib.request.urlopen(req, timeout=900))["choices"][0]["message"]
     text = msg.get("content") or ""
@@ -50,9 +50,10 @@ def judge(render):
         r["overall"] = round(math.sqrt(max(0, r["semantic_consistency"]) * max(0, r["perceptual_quality"])), 2)
     return r
 
-results = {}
-for path in sys.argv[1:]:
-    results[os.path.basename(path)] = r = judge(path)
-    print(os.path.basename(path), json.dumps(r)[:600], flush=True)
-out = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "judge.json")
-json.dump(results, open(out, "w"), indent=1)
+if __name__ == "__main__":
+    results = {}
+    for path in sys.argv[1:]:
+        results[os.path.basename(path)] = r = judge(path)
+        print(os.path.basename(path), json.dumps(r)[:600], flush=True)
+    out = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "judge.json")
+    json.dump(results, open(out, "w"), indent=1)

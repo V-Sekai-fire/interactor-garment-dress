@@ -536,3 +536,29 @@ static func body_clash(host: Node, dress: ArrayMesh) -> float:
 			vol += f[t].dot(f[t + 1].cross(f[t + 2]))
 	csg.queue_free()
 	return absf(vol) / 6.0 * 1e9
+
+# The built dress for the postflight: welded by position (the UV seams split vertices; measure's tape and the rope need
+# one vertex per point of the surface), in the body's frame (metres, Z up, front -Y), as OBJ.
+static func write_welded_obj(mesh: ArrayMesh, path: String) -> void:
+	var arr := mesh.surface_get_arrays(0)
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+	var key_of := {}
+	var remap := PackedInt32Array()
+	var out := []
+	for v in vs:
+		var k := Vector3i(roundi(v.x * 1e6), roundi(v.y * 1e6), roundi(v.z * 1e6))
+		if not key_of.has(k):
+			key_of[k] = out.size()
+			out.append(v)
+		remap.append(key_of[k])
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	for v in out:
+		f.store_line("v %.6f %.6f %.6f" % [v.x, -v.z, v.y])
+	for t in range(0, idx.size(), 3):
+		var a := remap[idx[t]]
+		var b := remap[idx[t + 1]]
+		var c := remap[idx[t + 2]]
+		if a != b and b != c and a != c:
+			f.store_line("f %d %d %d" % [a + 1, c + 1, b + 1]) # back to counter-clockwise in the body's frame
+	f.close()

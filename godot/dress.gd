@@ -68,6 +68,9 @@ func run() -> void:
 	var seams: Dictionary = await Build.seams(root, parts)
 	var loose := seams.keys().filter(func(k): return seams[k] < 1.0)
 	print("seams (mm^3 shared with the part each hangs from): ", seams.keys().map(func(k): return "%s %.0f" % [k, seams[k]]))
+	var ua := OS.get_cmdline_user_args()
+	if ua.has("--postflight-out"):
+		Build.write_welded_obj(out.mesh, ua[ua.find("--postflight-out") + 1])
 	var on_body: float = await Build.body_clash(root, out.mesh)
 	print("dress inside the body (CSG intersection with ANNY-SOMA-X): ", "no body (run body/from_measure.py)" if on_body < 0 else "%.0f mm^3" % on_body)
 	var clash: Dictionary = await Build.clashes(root, parts)

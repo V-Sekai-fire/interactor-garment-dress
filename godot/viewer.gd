@@ -1,0 +1,281 @@
+# Spike 6011 viewer, kept warm: one Godot process that builds the dress through CSG (dress_build.gd), shows the
+# union with what it kept, and rebuilds when ../dress/dress.json changes (each build also writes dress.glb).
+# 1280 x 720, in the Chibifire design system (res://look, res://fonts: ./setup_design.sh).
+# Run: godot --path . --script viewer.gd [-- --observatory] [--shot OUT.png]   (drag to orbit, wheel to zoom)
+#   --shot saves the window after the first build and quits, printing FIT ok or the controls that leave the window.
+extends SceneTree
+
+const Look = preload("res://look/look.gd")
+const Build = preload("res://dress_build.gd")
+const SIZE := Vector2i(1280, 720)
+const MODES := ["Texture by UV", "Part by UV2", "Vertex colour", "Bone"]
+
+var parts: Array = []
+var mtime := 0
+var building := false
+var skel: Skeleton3D
+var mesh_node: MeshInstance3D
+var shader_mat: ShaderMaterial
+var cam_pivot: Node3D
+var cam: Camera3D
+var yaw := 0.0
+var pitch := -0.15
+var dist := 1.25
+var dragging := false
+var turn := true
+var posed := false
+
+var big: Label
+var lines: Array[Label] = []
+var attr_rows := {}
+var parts_label: Label
+var status: Label
+var mode_buttons: Array[Button] = []
+var planted_button: Button
+var pose_button: Button
+var turn_button: Button
+var shot := ""
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.has("--observatory"):
+		Look.scheme("observatory")
+	if args.has("--shot") and args.find("--shot") + 1 < args.size():
+		shot = args[args.find("--shot") + 1]
+	root.title = "Spike 6011 · cute dress through Godot CSG"
+	root.size = SIZE
+	Look.fit(root, SIZE)
+	root.theme = Look.make()
+	var ground := Look.sky(root)
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, Look.T.SPACE_PAGE_COMPACT)
+	ground.add_child(margin)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", Look.GAP)
+	margin.add_child(row)
+	var view := view_panel()
+	row.add_child(side_panel())
+	row.add_child(view)
+	var timer := Timer.new()
+	timer.wait_time = 0.5
+	timer.autostart = true
+	timer.timeout.connect(watch)
+	root.add_child(timer)
+	watch.call_deferred()
+
+# The 3D view: a card holding a SubViewport with the skinned union, a light and an orbit camera.
+func view_panel() -> Control:
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 6)
+	col.add_child(Look.kicker("Spike 6011 · Godot CSG with vertex attributes"))
+	var h := Label.new()
+	h.text = "Cute dress, built warm"
+	Look.heading(h, Look.T.FONT_SIZE_PANEL_HEADING)
+	Look.fixed(h, 1)
+	col.add_child(h)
+	var frame := PanelContainer.new()
+	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	frame.add_theme_stylebox_override("panel", Look.box(Look.c("card"), int(Look.t("RADIUS_CARD")), Look.c("line"), 1))
+	col.add_child(frame)
+	var svc := SubViewportContainer.new()
+	svc.stretch = true
+	svc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	svc.gui_input.connect(view_input)
+	frame.add_child(svc)
+	var vp := SubViewport.new()
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.own_world_3d = true
+	svc.add_child(vp)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Look.c("card")
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color.WHITE
+	env.environment.ambient_light_energy = 0.55
+	env.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	vp.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation = Vector3(deg_to_rad(-40), deg_to_rad(30), 0)
+	sun.light_energy = 0.8
+	vp.add_child(sun)
+	cam_pivot = Node3D.new()
+	cam_pivot.position = Vector3(0, 0.25, 0)
+	vp.add_child(cam_pivot)
+	cam = Camera3D.new()
+	cam.fov = 35
+	cam_pivot.add_child(cam)
+	place_camera()
+	skel = Build.skeleton()
+	vp.add_child(skel)
+	mesh_node = MeshInstance3D.new()
+	skel.add_child(mesh_node)
+	mesh_node.skeleton = NodePath("..")
+	shader_mat = ShaderMaterial.new()
+	shader_mat.shader = load("res://dress_view.gdshader")
+	var pc := PackedColorArray()
+	for i in 12:
+		pc.append(Look.t("PART_MASK_%02d" % (i + 1)))
+	shader_mat.set_shader_parameter("part_colours", pc)
+	shader_mat.set_shader_parameter("tex", Build.texture())
+	status = Label.new()
+	status.text = "Building…"
+	Look.muted(status)
+	Look.fixed(status, 1)
+	col.add_child(status)
+	return col
+
+# The side: what the union kept, how to look at it, and the build state.
+func side_panel() -> Control:
+	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = Look.T.WINDOW_COLUMN
+	col.add_theme_constant_override("separation", Look.GAP)
+	var union := Look.card(col, "Union", "Sixteen closed parts, one CSGCombiner3D.")
+	big = Look.big(union, "triangles")
+	for i in 2:
+		var l := Label.new()
+		Look.muted(l)
+		Look.fixed(l, 1)
+		union.add_child(l)
+		lines.append(l)
+	var kept := Look.card(col, "Kept through the boolean", "Per-vertex counts on the union.")
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 12)
+	kept.add_child(grid)
+	for a in ["UV", "UV2", "Colour", "Bones", "Weights"]:
+		var name := Label.new()
+		name.text = a
+		Look.fixed(name, 1, 90)
+		var count := Label.new()
+		Look.muted(count)
+		Look.fixed(count, 1, 110)
+		var tag := Label.new()
+		Look.fixed(tag, 1, 60)
+		for n in [name, count, tag]:
+			grid.add_child(n)
+		attr_rows[a] = [count, tag]
+	parts_label = Label.new()
+	Look.muted(parts_label)
+	Look.fixed(parts_label, 1)
+	kept.add_child(parts_label)
+	var show := Look.card(col, "Show")
+	var modes := GridContainer.new()
+	modes.columns = 2
+	show.add_child(modes)
+	for i in MODES.size():
+		var b := Button.new()
+		b.text = MODES[i]
+		b.toggle_mode = true
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(set_mode.bind(i))
+		modes.add_child(b)
+		mode_buttons.append(b)
+	var toggles := HBoxContainer.new()
+	show.add_child(toggles)
+	planted_button = toggle(toggles, "UV off", func(on): shader_mat.set_shader_parameter("planted", on))
+	pose_button = toggle(toggles, "Arms down", func(on): posed = on; pose())
+	turn_button = toggle(toggles, "Turn", func(on): turn = on)
+	turn_button.button_pressed = true
+	set_mode(0)
+	return col
+
+func toggle(parent: Control, text: String, f: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = true
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.toggled.connect(f)
+	parent.add_child(b)
+	return b
+
+func set_mode(i: int) -> void:
+	shader_mat.set_shader_parameter("mode", i)
+	for k in mode_buttons.size():
+		mode_buttons[k].set_pressed_no_signal(k == i)
+	planted_button.disabled = i != 0
+
+# Arms down 55 degrees, by bone pose: proof that the skin weights came through the union.
+func pose() -> void:
+	for b in [3, 4]:
+		var s := -1.0 if b == 3 else 1.0
+		skel.set_bone_pose_rotation(b, Quaternion(Vector3.BACK, s * deg_to_rad(55)) if posed else Quaternion.IDENTITY)
+
+func view_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton:
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			dragging = e.pressed
+		elif e.button_index == MOUSE_BUTTON_WHEEL_UP:
+			dist = maxf(0.4, dist * 0.9)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			dist = minf(3.0, dist * 1.1)
+		place_camera()
+	elif e is InputEventMouseMotion and dragging:
+		yaw -= e.relative.x * 0.01
+		pitch = clampf(pitch - e.relative.y * 0.01, -1.3, 1.3)
+		place_camera()
+
+func place_camera() -> void:
+	cam_pivot.rotation = Vector3(pitch, yaw, 0)
+	cam.position = Vector3(0, 0, dist)
+
+func _process(delta: float) -> bool:
+	if turn and not dragging and cam_pivot != null:
+		yaw += delta * 0.4
+		place_camera()
+	return false
+
+# Rebuild when the source changes; the window keeps drawing while the union is made (a build is ~30 ms).
+func watch() -> void:
+	var m := FileAccess.get_modified_time(Build.source())
+	if m == mtime or building:
+		return
+	mtime = m
+	building = true
+	parts = Build.load_parts()
+	var out: Dictionary = await Build.union(root, parts)
+	building = false
+	var rep: Dictionary = out.report
+	if out.mesh == null:
+		status.text = "The union came out empty: a part is not closed · watching dress/dress.json for the next save"
+		status.add_theme_color_override("font_color", Look.c("bad"))
+		return
+	var mesh: ArrayMesh = out.mesh
+	mesh.surface_set_material(0, shader_mat)
+	mesh_node.mesh = mesh
+	mesh_node.skin = skel.create_skin_from_rest_transforms()
+	pose()
+	shader_mat.set_shader_parameter("tex", Build.texture())
+	var err := Build.export_glb(root, mesh, Build.dir() + "dress.glb")
+	big.text = str(rep.triangles)
+	lines[0].text = "%d vertices · %d surface · reference 3,572 faces" % [rep.vertices, rep.surfaces]
+	lines[1].text = "union %.0f ms · built %s" % [rep.ms, Time.get_time_string_from_system()]
+	for a in attr_rows:
+		var n: int = rep.attributes.get(a, 0)
+		attr_rows[a][0].text = "%d" % n
+		attr_rows[a][1].text = "kept" if n > 0 else "lost"
+		attr_rows[a][1].add_theme_color_override("font_color", Look.c("good") if n > 0 else Look.c("bad"))
+	parts_label.text = "Parts found by UV2 %d of %d · bones weighted %d of %d" % [rep.parts.size(), parts.size(), rep.bones.size(), Build.BONES.size()]
+	status.remove_theme_color_override("font_color")
+	status.text = "Watching dress/dress.json, a save rebuilds · dress.glb %s · drag to orbit, wheel to zoom" % ("written" if err == OK else "not written: " + error_string(err))
+	if shot != "":
+		take_shot.call_deferred()
+
+func take_shot() -> void:
+	turn = false
+	yaw = 0.5
+	place_camera()
+	for i in 30:
+		await process_frame
+	root.get_texture().get_image().save_png(shot)
+	var bad := []
+	var win := Rect2(Vector2.ZERO, Vector2(SIZE))
+	for n in root.find_children("*", "Control", true, false):
+		var c := n as Control
+		if c.is_visible_in_tree() and not win.grow(1).encloses(c.get_global_rect()):
+			bad.append("%s %s" % [c.name, c.get_global_rect()])
+	print("FIT ok" if bad.is_empty() else "FIT FAIL " + str(bad))
+	quit()

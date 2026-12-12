@@ -1,4 +1,4 @@
-# Spike 6011: a cute dress remade in SolidCraft, with lazy-unwrapped UVs
+# Spike 6011: a cute dress with lazy-unwrapped UVs (SolidCraft, then Godot CSG)
 
 Goal: rebuild the look of MinionsArt's "Cute Dress" (Sketchfab, 2018-04-06,
 3,572 faces, a 64 x 64 texture, "Lazy Unwrapping") as an original Garrison
@@ -138,6 +138,62 @@ r187, `@pixiv/three-vrm-materials-mtoon` 3.6.1, shade colour `#C8B4D2`,
 Run it again: `npm install` in `chart/` (pinned in `chart/package.json`, not
 committed), then `uvx --with selenium python run_chart.py` with geckodriver on
 `PATH`.
+
+## Result: SolidCraft failed, Godot CSG carries it
+
+The rule (operator, 2026-12-11): unless the modeller itself writes the UVs
+and materials, it fails. SolidCraft failed the spike: its UVs and material
+come only from a render setup's projection frames, in a `.usdz` package, and
+the operator rejected that path. The build record below stays as the record
+of that attempt.
+
+The Godot path uses entities-godot `dev/csg-vertex-attributes` (`e0d23b18bc`,
+"Carry UV2, colour and skin weights through CSG booleans"). `godot/` builds
+the dress from the same data: `gen_dress.mjs` also writes each part's rings
+(mm) and its UV rule into `dress.json`, and `godot/dress_build.gd` turns each
+part into a closed `ArrayMesh` with the rule's UVs, UV2 = (part index, 0),
+the part's colour and a skin weight to one of five bones, then unions all
+sixteen in one `CSGCombiner3D`. The union keeps every attribute:
+
+| | Count on the union |
+| --- | --- |
+| Triangles | 1,232 (reference 3,572 faces) |
+| UV, UV2, colour | 3,696 each (one a vertex) |
+| Bones, weights | 14,784 each (four a vertex) |
+| Parts found again by UV2 | 16 of 16 |
+| Bones with weight | 5 of 5 |
+
+`godot/dress.glb` is the union with a `Skeleton3D`, its skin and a material
+holding `dress.png`; `godot/check_glb.py` reads it back (standard library
+only) and passes: `TEXCOORD_0`, `TEXCOORD_1`, `COLOR_0`, `JOINTS_0`,
+`WEIGHTS_0`, a skin on the mesh node and the texture in the file.
+
+![The viewer, paper and ink](godot/viewer.png)
+
+`godot/viewer.gd` is the warm viewer: one Godot process, 1280 x 720 in the
+Chibifire design system, that rebuilds the union (about 30 to 100 ms) and
+rewrites `dress.glb` whenever `dress/dress.json` changes. It reads one
+attribute at a time (texture by UV, part by UV2, vertex colour, bone), has
+the planted lane (UV off: the hem stripes go) and poses the arms down by
+their bones, which only moves the sleeves if the skin weights survived.
+
+Build and run, from an entities-godot checkout of the branch, with the Linux
+devshell from entities-godot `dev/linux-devshell` (scons through a shared
+object cache in `~/.cache/entities-godot/scons`; a full editor build took
+12 min 23 s cold):
+
+```sh
+F="git+file://$HOME/src/entities-godot-devshell?shallow=1"
+nix develop "$F" -c godot-scons target=editor tests=yes scu_build=yes
+cd godot && ./setup_design.sh
+G=<checkout>/bin/godot.linuxbsd.editor.x86_64
+"$G" --headless --path . --script dress.gd && python3 check_glb.py
+nix develop "$F" -c godot-host "$G" --path . --script viewer.gd
+```
+
+`godot-host` gives the Nix-built binary the host's GPU and Wayland libraries.
+`viewer.gd -- --shot out.png` saves the window and checks that no control
+leaves it (`FIT ok` in both schemes; `--observatory` for the dark one).
 
 ## Build record
 

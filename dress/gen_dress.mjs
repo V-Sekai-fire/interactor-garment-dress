@@ -58,6 +58,7 @@ function loftRows(name, color, sections) {
 function loftZ(name, color, rows) {
   for (const [z] of rows) grow(name, 'z', z, z);
   loftRows(name, color, rows.map(([z, pts]) => section('XY', z, pts)));
+  parts.at(-1).rings = rows.map(([z, pts]) => pts.map(([x, y]) => [x, y, z]));
 }
 // A sleeve along +X: rings on YZ planes around (y0, z0).
 function loftX(name, color, rows, y0, z0) {
@@ -65,6 +66,7 @@ function loftX(name, color, rows, y0, z0) {
   const sections = rows.map(([x, r]) =>
     section('YZ', x, ring(12, r, r).map(([a, b]) => [+(a + y0).toFixed(2), +(b + z0).toFixed(2)])));
   loftRows(name, color, sections);
+  parts.at(-1).rings = rows.map(([x, r]) => ring(12, r, r).map(([a, b]) => [x, +(a + y0).toFixed(2), +(b + z0).toFixed(2)]));
 }
 
 const NAVY = '#1f2b5c', BLUE = '#2f6fbe', CREAM = '#f1e2d3', ORANGE = '#e0784a', LIGHT_BLUE = '#5b93d6';
@@ -106,7 +108,9 @@ for (let i = 0; i < 4; i++) {
   const z = 316 + i * 18;
   c('solid.cylinder', { diameter: 7, height: 4, base: [0, -47 - (z - 300) * 0.1, z], axis: [0, -1, 0],
     operation: 'new', body_name: `Button${i + 1}`, name: `Button${i + 1}` });
-  parts.push({ name: `Button${i + 1}`, color: ORANGE, body: true });
+  const yb = -47 - (z - 300) * 0.1;
+  parts.push({ name: `Button${i + 1}`, color: ORANGE, body: true,
+    rings: [yb, yb - 4].map((y) => ring(12, 3.5, 3.5).map(([a, b]) => [a, y, +(b + z).toFixed(2)])) });
   grow(`Button${i + 1}`, 'z', z - 3.5, z + 3.5);
 }
 
@@ -150,19 +154,24 @@ for (const g of GROUPS) {
   for (const p of g.parts) {
     const at = (v) => (key === 'z' ? [0, 0, v] : [v, 0, 0]);
     const across = key === 'z' ? [FAR, 0, 0] : [0, 0, FAR];
-    let origin, v;
+    let origin, v, mid;
     if (HEM[p]) {
       // The band's stripe rows, painted, and its frame pinned to their middle.
       const [a, b] = bounds[p].z.map(vOf).sort((m, n) => m - n);
       const r0 = Math.floor(a * SIZE), r1 = Math.ceil(b * SIZE);
       for (let y = r0; y < r1; y++) for (let x = g.col * COL; x < (g.col + 1) * COL; x++) pix[y][x] = rgb(HEM[p]);
-      const mid = (r0 + r1) / 2 / SIZE;
+      mid = (r0 + r1) / 2 / SIZE;
       v = [0, 0, -FAR];
       origin = [-s * FAR, 0, mid * FAR];
     } else {
       v = at(dir * len);
       origin = key === 'z' ? [-s * FAR, 0, top] : [top, 0, -s * FAR];
     }
+    // The same rule as data, for tools that set UVs themselves (../godot):
+    // s fixed; t = (coord[key] - top) * dir / len, or fixed for a hem band.
+    parts.find((q) => q.name === p).uv = HEM[p]
+      ? { s, t: mid }
+      : { s, key, top, dir, len };
     c('render.surface.import', {
       name: 'Dress', set: { width: 64, height: 64, job: { method: 'gpu_path', options: {} } },
       body_index: parts.findIndex((q) => q.name === p), body_name: p,

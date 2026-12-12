@@ -1,0 +1,6 @@
+look/
+fonts/
+.godot/
+*.import
+dress.glb
+dress_*_albedo.png

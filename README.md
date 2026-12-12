@@ -197,16 +197,15 @@ only) and passes: `TEXCOORD_0`, `TEXCOORD_1`, `COLOR_0`, `JOINTS_0`,
 
 `godot/viewer.gd` is the warm viewer: one Godot process, 1280 x 720 in the
 Chibifire design system, that rebuilds the union (about 30 to 100 ms) and
-rewrites `dress.glb` whenever `dress/dress.json` changes, and says whether
-it is one welded piece with the body and arms open. It is also an MCP
-server: the transport-godot-mcp runtime (`8d00a22`, an autoload) answers on `http://127.0.0.1:8789/mcp`, so
-an agent drives the same warm process (`run_script` on `get_tree()`, which
-is `viewer.gd`, and `screenshot`; the view from below was taken that way).
-It reads one
-attribute at a time (texture by UV, part by UV2, vertex colour, bone), has
-the planted lane (UV off: the hem stripes go) and poses the arms down by
-their bones, which only moves the sleeves if the skin weights survived;
-"Below" looks up through the hem.
+rewrites `dress.glb` whenever `dress/dress.json` changes, and says whether it is
+one welded piece with the body and arms open. It is also an MCP server: the
+transport-godot-mcp runtime (`8d00a22`, an autoload) answers on
+`http://127.0.0.1:8789/mcp`, so an agent drives the same warm process
+(`run_script` on `get_tree()`, which is `viewer.gd`, and `screenshot`; the view
+from below was taken that way). It reads one attribute at a time (texture by UV,
+part by UV2, vertex colour, bone), has the planted lane (UV off: the hem stripes
+go) and poses the arms down by their bones, which only moves the sleeves if the
+skin weights survived; "Below" looks up through the hem.
 
 Build and run, from an entities-godot checkout of the branch, with the Linux
 devshell from entities-godot `dev/linux-devshell` (scons through a shared

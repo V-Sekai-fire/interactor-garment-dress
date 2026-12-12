@@ -7,7 +7,7 @@ src=${1:-/mnt/fire/2-contract/contract-design-chibifire}
 here=$(dirname "$0")
 mkdir -p "$here/look" "$here/fonts"
 cp "$src/dist/godot/look.gd" "$src/dist/godot/tokens.gd" "$here/look/"
-cp "$src"/fonts/NotoColorEmoji.ttf "$src"/fonts/IBMPlexSans.ttf "$src"/fonts/IBMPlexMono-*.ttf "$src"/fonts/Marcellus-Regular.ttf "$src"/fonts/OFL-*.txt "$here/fonts/"
+cp "$src"/fonts/NotoColorEmoji.ttf "$src"/fonts/CormorantGaramond*.ttf "$src"/fonts/IBMPlexSans.ttf "$src"/fonts/IBMPlexMono-*.ttf "$src"/fonts/Marcellus-Regular.ttf "$src"/fonts/OFL-*.txt "$here/fonts/"
 # The MCP runtime (V-Sekai-fire/transport-godot-mcp), so the warm viewer answers MCP on 127.0.0.1:8789/mcp.
 # Usage of a second argument: the path to a transport-godot-mcp checkout (default ~/src/transport-godot-mcp).
 mcp=${2:-$HOME/src/transport-godot-mcp}

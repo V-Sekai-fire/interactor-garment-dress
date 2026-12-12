@@ -23,7 +23,7 @@ static func load_parts() -> Array:
 	return data.parts if data is Dictionary else []
 
 static func bone_of(name: String) -> int:
-	if name.begins_with("Bodice") or name.begins_with("Button"):
+	if name.begins_with("Bodice") or name.begins_with("Button") or name.begins_with("Bow") or name == "Collar":
 		return 2
 	if name == "Peplum":
 		return 1
@@ -35,11 +35,16 @@ static func bone_of(name: String) -> int:
 static func to_godot(p: Array) -> Vector3:
 	return Vector3(p[0], p[2], -p[1]) * 0.001
 
-static func uv_of(uv: Dictionary, p: Array) -> Vector2:
+# The lazy-unwrap rule gen_dress.mjs writes: a narrow strip a part, projected from the front (u follows the cross
+# axis), running down the part (v follows the height, or a sleeve's length). The cloth's inner side reads the
+# column's right-hand strip, painted darker.
+const AXIS := {"x": 0, "y": 1, "z": 2}
+static func uv_of(uv: Dictionary, p: Array, inner := false) -> Vector2:
+	var u: float = (uv.ui if inner else uv.uo) + uv.su * (p[AXIS[uv.cross]] - uv.c0)
 	if uv.has("t"):
-		return Vector2(uv.s, uv.t)
-	var c: float = p[0] if uv.key == "x" else p[2]
-	return Vector2(uv.s, (c - uv.top) * uv.dir / uv.len)
+		return Vector2(u, uv.t)
+	var c: float = p[AXIS[uv.key]]
+	return Vector2(u, uv.v0 + (uv.v1 - uv.v0) * (c - uv.top) * uv.dir / uv.len)
 
 static func centre(ring: Array) -> Array:
 	var c := [0.0, 0.0, 0.0]
@@ -55,7 +60,7 @@ static func inset(ring: Array) -> Array:
 	for p in ring:
 		var d := Vector3(p[0] - c[0], p[1] - c[1], p[2] - c[2])
 		var k := maxf(0.0, 1.0 - WALL / maxf(d.length(), 0.001))
-		out.append([c[0] + d.x * k, c[1] + d.y * k, c[2] + d.z * k])
+		out.append([c[0] + d.x * k, c[1] + d.y * k, c[2] + d.z * k, true]) # the 4th entry marks the inner side
 	return out
 
 static func part_mesh(index: int, part: Dictionary) -> ArrayMesh:
@@ -102,7 +107,7 @@ static func part_mesh(index: int, part: Dictionary) -> ArrayMesh:
 	var bone: int = part.get("bone", bone_of(part.name))
 	for t in tris:
 		for p in ([t[0], t[2], t[1]] if vol > 0.0 else t):
-			st.set_uv(uv_of(part.uv, p))
+			st.set_uv(uv_of(part.uv, p, p.size() > 3))
 			st.set_uv2(Vector2(index, 0))
 			st.set_color(colour)
 			st.set_bones(PackedInt32Array([bone, 0, 0, 0]))
@@ -207,6 +212,7 @@ static func export_glb(host: Node, mesh: ArrayMesh, path: String) -> Error:
 	mat.albedo_texture = texture()
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	mat.roughness = 1.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED # double-sided, as the reference's cloth (glTF doubleSided)
 	copy.surface_set_material(0, mat)
 	var root := Node3D.new()
 	root.name = "Dress"
@@ -266,4 +272,70 @@ static func pieces(verts: PackedVector3Array, idx: PackedInt32Array, uv2, parts:
 	for r in groups:
 		out.append({"triangles": groups[r].triangles, "parts": groups[r].parts.keys()})
 	out.sort_custom(func(x, y): return x.triangles > y.triangles)
+	return out
+
+# Every vertex's texel must be its part's colour (shaded: the texture's gradient and the darker inner side scale it).
+# Returns the parts whose vertices read another colour, with how many.
+static func colour_misses(mesh: ArrayMesh, parts: Array, shift := Vector2.ZERO) -> Dictionary:
+	var img := Image.load_from_file(dir() + "../dress/dress.png")
+	var arr := mesh.surface_get_arrays(0)
+	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var uv2s: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2]
+	var palette := {}
+	for p in parts:
+		palette[p.color] = Color(p.color)
+	var misses := {}
+	for i in uvs.size():
+		var uv := uvs[i] + shift
+		var texel := img.get_pixel(clampi(int(uv.x * img.get_width()), 0, img.get_width() - 1), clampi(int(uv.y * img.get_height()), 0, img.get_height() - 1))
+		var want: String = parts[clampi(roundi(uv2s[i].x), 0, parts.size() - 1)].color
+		# The nearest palette colour after taking the shade out (the hue and saturation decide).
+		var best := ""
+		var best_d := INF
+		for name in palette:
+			var c: Color = palette[name]
+			var k := (texel.r * c.r + texel.g * c.g + texel.b * c.b) / maxf(c.r * c.r + c.g * c.g + c.b * c.b, 1e-6)
+			var d := Vector3(texel.r - k * c.r, texel.g - k * c.g, texel.b - k * c.b).length()
+			if d < best_d:
+				best_d = d
+				best = name
+		if best != want:
+			var name: String = parts[clampi(roundi(uv2s[i].x), 0, parts.size() - 1)].name
+			misses[name] = misses.get(name, 0) + 1
+	return misses
+
+# The volume each part shares with the part it is sewn to (part.on), by CSG intersection, in mm^3. A part that only
+# touches its parent (a shared face, no shared volume) or misses it gets 0: it would fall off.
+static func seams(host: Node, parts: Array) -> Dictionary:
+	var names := parts.map(func(q): return q.name)
+	var jobs := []
+	for i in parts.size():
+		if not parts[i].has("on"):
+			continue
+		var j: int = names.find(parts[i].on)
+		var csg := CSGCombiner3D.new()
+		csg.visible = false
+		var a := CSGMesh3D.new()
+		a.mesh = part_mesh(i, parts[i])
+		var b := CSGMesh3D.new()
+		b.mesh = part_mesh(j, parts[j])
+		b.operation = CSGShape3D.OPERATION_INTERSECTION
+		csg.add_child(a)
+		csg.add_child(b)
+		host.add_child(csg)
+		jobs.append([parts[i].name, csg])
+	await host.get_tree().process_frame
+	await host.get_tree().process_frame
+	var out := {}
+	for job in jobs:
+		var meshes: Array = job[1].get_meshes()
+		var vol := 0.0
+		if meshes.size() > 1 and meshes[1] != null and meshes[1].get_surface_count() > 0:
+			var arr: Array = meshes[1].surface_get_arrays(0)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+			for t in range(0, idx.size(), 3):
+				vol += v[idx[t]].dot(v[idx[t + 1]].cross(v[idx[t + 2]]))
+		out[job[0]] = absf(vol) / 6.0 * 1e9
+		job[1].queue_free()
 	return out

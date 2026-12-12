@@ -148,64 +148,67 @@ the operator rejected that path. The build record below stays as the record
 of that attempt.
 
 The Godot path uses entities-godot `dev/csg-vertex-attributes` (`e0d23b18bc`,
-"Carry UV2, colour and skin weights through CSG booleans"). `godot/` builds
-the dress from the same data: `gen_dress.mjs` also writes each part's rings
-(mm) and its UV rule into `dress.json`, and `godot/dress_build.gd` turns each
-part into an `ArrayMesh` with the rule's UVs, UV2 = (part index, 0), the
-part's colour and a skin weight to one of five bones, then unions all
-sixteen in one `CSGCombiner3D`.
+"Carry UV2, colour and skin weights through CSG booleans").
+`dress/gen_dress.mjs` writes the dress as data, each part's rings (mm), its
+UV rule and the part it is sewn to, and draws `dress.png`;
+`godot/dress_build.gd` builds each part with UVs, UV2 = (part index, 0), its
+colour and a skin weight to one of five bones, and unions all 22 in one
+`CSGCombiner3D`.
 
-The dress has to be wearable. CSG needs closed solids, and the first build
-capped every part to get them: the skirt had a floor, the neck a lid and the
-sleeves were closed tubes. Now each garment part is a thin shell, its
-outer surface and the same rings 2.5 mm in, joined by a rim at each end, so
-it is closed for Manifold but open at the hem, neck and cuffs; only the
-buttons are solid. A tube along each arm is subtracted last, so the arm
-passes from the body into the sleeve. The gate: a line up the body's axis and
-one out along each arm must cross no triangle. Capped parts, the planted
-control (`dress.gd -- --plant-capped`), cross 23, 6 and 6 and exit 1; the
-shells cross 0, 0 and 0.
+What the screencast of the reference showed, and what the dress does now:
 
-A garment must also be welded: a part that does not overlap the cloth it
-hangs from comes out of the union as a separate piece and would fall off.
-The first build had the petticoat and the four buttons loose (six pieces).
-Now the petticoat's top ring is the last hem band's own pleat shape about
-2 mm in, inside the band's wall, and each button starts 1.5 mm inside the
-bodice's wall at its height. The gate: the union is one connected piece
-(vertices joined by position). Buttons moved 5 mm off the bodice, the planted
-control (`dress.gd -- --plant-loose`), give five pieces and exit 1; the dress
-is one piece holding all sixteen parts.
+- Cloth: the reference is one-sided cloth drawn double-sided. Ours is cloth
+  2.5 mm thick (outer surface, the same rings 2.5 mm in, a rim at each end),
+  closed for Manifold and open at the hem, neck and cuffs, drawn
+  double-sided (`doubleSided` in the glb).
+- UVs: the reference's lazy unwrap is narrow strips in four tall columns,
+  overlapping. Ours is the same: four 16 px columns, each part a 6 px strip
+  projected from the front (u follows x, or y for a sleeve) running down the
+  part (v follows the height, or a sleeve's length). The inner side reads the
+  column's second strip, painted darker.
+- Shapes: a sailor collar and a bow (knot, two loops, two tails), puffed
+  sleeves with ruffled cuffs, a flared pointed peplum, ten deep pleats to a
+  scalloped hem and a zigzag petticoat.
 
-The union keeps every attribute:
+Gates, each with a planted control (`godot/dress.gd -- --plant-...`):
 
-| | Count on the union |
-| --- | --- |
-| Triangles | 3,064 (reference 3,572 faces) |
-| UV, UV2, colour | 9,192 each (one a vertex) |
-| Bones, weights | 36,768 each (four a vertex) |
-| Parts found again by UV2 | 16 of 16 |
-| Bones with weight | 5 of 5 |
+| Gate | Dress | Planted control |
+| --- | --- | --- |
+| Wearable: a line up the body and along each arm crosses no triangle | 0, 0, 0 | `capped` parts: 24, 6, 6 |
+| Sewn: every part shares volume with the part it hangs from (CSG intersection) | 37 to 7,298 mm^3 | `loose` buttons 5 mm off: 0 |
+| Welded: the union is one connected piece | 1 | `loose`: 5 |
+| UVs: every vertex's texel is its part's colour | 0 misses | `shift` one column: 11 parts miss |
+| Colour checker through the dress's material (`chart.gd`) | lit 0.31, shade 0.19 | textures read as linear: 18.03, 14.94 |
 
-`godot/dress.glb` is the union with a `Skeleton3D`, its skin and a material
-holding `dress.png`; `godot/check_glb.py` reads it back (standard library
-only) and passes: `TEXCOORD_0`, `TEXCOORD_1`, `COLOR_0`, `JOINTS_0`,
-`WEIGHTS_0`, a skin on the mesh node and the texture in the file.
+The colour checker is level 1 again, now in Godot: the 24 ColorChecker
+Classic patches drawn with the dress's own toon material
+(`godot/dress_view.gdshader`: the texture lit, the texture times the shade
+colour `#C8B4D2` away from the light, no ambient), read back from a real
+window and scored in CIEDE2000 (mean at most 2). The light's energy was found
+on the chart: a scan of 0.1 to 1 by 0.01 has its minimum at 0.32, and 1/pi
+gives lit 0.31 (max 2.89, cyan's gamut clip) and shade 0.19; the record is
+`godot/chart.json`. The viewer uses that light.
+
+The union keeps every attribute: 6,388 triangles, 19,164 vertices, UV, UV2
+and colour on each, four bone weights a vertex, 22 of 22 parts found again
+by UV2 and 5 of 5 bones weighted. Not met yet: the level 2 budget of 3,572
+triangles, which the thick, double-sided cloth doubles; and level 2 itself
+still needs the reference thumbnail.
 
 ![The viewer, paper and ink](godot/viewer.png)
 
 ![From below, taken over MCP: open hem, hollow skirt and bodice](godot/viewer-below.png)
 
 `godot/viewer.gd` is the warm viewer: one Godot process, 1280 x 720 in the
-Chibifire design system, that rebuilds the union (about 30 to 100 ms) and
-rewrites `dress.glb` whenever `dress/dress.json` changes, and says whether it is
-one welded piece with the body and arms open. It is also an MCP server: the
-transport-godot-mcp runtime (`8d00a22`, an autoload) answers on
-`http://127.0.0.1:8789/mcp`, so an agent drives the same warm process
-(`run_script` on `get_tree()`, which is `viewer.gd`, and `screenshot`; the view
-from below was taken that way). It reads one attribute at a time (texture by UV,
-part by UV2, vertex colour, bone), has the planted lane (UV off: the hem stripes
-go) and poses the arms down by their bones, which only moves the sleeves if the
-skin weights survived; "Below" looks up through the hem.
+Chibifire design system, that rebuilds the union and rewrites `dress.glb`
+whenever `dress/dress.json` changes, and shows every gate above. It is also
+an MCP server: the transport-godot-mcp runtime (`8d00a22`, an autoload)
+answers on `http://127.0.0.1:8789/mcp`, so an agent drives the same warm
+process (`run_script` on `get_tree()`, which is `viewer.gd`, and
+`screenshot`; both pictures were taken that way). It reads one attribute at a
+time (texture by UV, part by UV2, vertex colour, bone), has the planted lane
+(UV off: the hem stripes go), poses the arms down by their bones, which only
+moves the sleeves if the skin weights survived, and looks up through the hem.
 
 Build and run, from an entities-godot checkout of the branch, with the Linux
 devshell from entities-godot `dev/linux-devshell` (scons through a shared
@@ -215,9 +218,11 @@ object cache in `~/.cache/entities-godot/scons`; a full editor build took
 ```sh
 F="git+file://$HOME/src/entities-godot-devshell?shallow=1"
 nix develop "$F" -c godot-scons target=editor tests=yes scu_build=yes
+node dress/gen_dress.mjs > dress/dress.json
 cd godot && ./setup_design.sh
 G=<checkout>/bin/godot.linuxbsd.editor.x86_64
 "$G" --headless --path . --script dress.gd && python3 check_glb.py
+nix develop "$F" -c godot-host "$G" --path . --script chart.gd
 nix develop "$F" -c godot-host "$G" --path . --script viewer.gd
 ```
 

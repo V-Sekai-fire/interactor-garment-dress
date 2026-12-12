@@ -30,6 +30,7 @@ var lines: Array[Label] = []
 var attr_rows := {}
 var parts_label: Label
 var open_label: Label
+var chart_label: Label
 var below := false
 var status: Label
 var mode_buttons: Array[Button] = []
@@ -95,14 +96,15 @@ func view_panel() -> Control:
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_COLOR
 	env.environment.background_color = Look.c("card")
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color.WHITE
-	env.environment.ambient_light_energy = 0.55
+	# Lit as the colour checker passed it (chart.gd): one white light at 1/pi, no ambient, linear tonemap.
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	env.environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	vp.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-40), deg_to_rad(30), 0)
-	sun.light_energy = 0.8
+	sun.light_energy = 1.0 / PI
+	sun.shadow_enabled = false
 	vp.add_child(sun)
 	cam_pivot = Node3D.new()
 	cam_pivot.position = Vector3(0, 0.25, 0)
@@ -122,7 +124,7 @@ func view_panel() -> Control:
 	for i in 12:
 		pc.append(Look.t("PART_MASK_%02d" % (i + 1)))
 	shader_mat.set_shader_parameter("part_colours", pc)
-	shader_mat.set_shader_parameter("tex", Build.texture())
+	set_texture()
 	status = Label.new()
 	status.text = "Building…"
 	Look.muted(status)
@@ -135,7 +137,7 @@ func side_panel() -> Control:
 	var col := VBoxContainer.new()
 	col.custom_minimum_size.x = Look.T.WINDOW_COLUMN
 	col.add_theme_constant_override("separation", Look.GAP)
-	var union := Look.card(col, "Union", "Sixteen shells and buttons, one CSGCombiner3D.")
+	var union := Look.card(col, "Union")
 	big = Look.big(union, "triangles")
 	for i in 2:
 		var l := Label.new()
@@ -168,6 +170,10 @@ func side_panel() -> Control:
 	Look.fixed(open_label, 1)
 	kept.add_child(open_label)
 	var show := Look.card(col, "Show")
+	chart_label = Label.new()
+	Look.fixed(chart_label, 1)
+	show.add_child(chart_label)
+	read_chart()
 	var modes := GridContainer.new()
 	modes.columns = 2
 	show.add_child(modes)
@@ -254,10 +260,10 @@ func watch() -> void:
 	mesh_node.mesh = mesh
 	mesh_node.skin = skel.create_skin_from_rest_transforms()
 	pose()
-	shader_mat.set_shader_parameter("tex", Build.texture())
+	set_texture()
 	var err := Build.export_glb(root, mesh, Build.dir() + "dress.glb")
 	big.text = str(rep.triangles)
-	lines[0].text = "%d vertices · %d surface · reference 3,572 faces" % [rep.vertices, rep.surfaces]
+	lines[0].text = "%d vertices · %d parts · cloth 2.5 mm, double-sided" % [rep.vertices, parts.size()]
 	lines[1].text = "union %.0f ms · built %s" % [rep.ms, Time.get_time_string_from_system()]
 	for a in attr_rows:
 		var n: int = rep.attributes.get(a, 0)
@@ -268,16 +274,23 @@ func watch() -> void:
 	var open: Dictionary = rep.get("open", {})
 	var shut: Array = open.keys().filter(func(k): return open[k] > 0)
 	var welded: bool = rep.pieces.size() == 1
+	var misses := Build.colour_misses(mesh, parts)
+	var seams: Dictionary = await Build.seams(root, parts)
+	var unsewn := seams.keys().filter(func(k): return seams[k] < 1.0)
 	var loose := []
 	for piece in rep.pieces.slice(1):
 		loose.append_array(piece.parts)
 	if not shut.is_empty():
 		open_label.text = "Closed: %s cross the cloth" % ", ".join(shut)
+	elif not misses.is_empty():
+		open_label.text = "UVs miss the texture on %s" % ", ".join(misses.keys())
+	elif not unsewn.is_empty():
+		open_label.text = "Not sewn, would fall off: %s" % ", ".join(unsewn)
 	elif not welded:
 		open_label.text = "Not welded, %d pieces: %s would fall off" % [rep.pieces.size(), ", ".join(loose)]
 	else:
-		open_label.text = "Wearable: one welded piece, body and arms open"
-	open_label.add_theme_color_override("font_color", Look.c("good") if shut.is_empty() and welded else Look.c("bad"))
+		open_label.text = "Wearable, every part sewn, every UV on its colour"
+	open_label.add_theme_color_override("font_color", Look.c("good") if shut.is_empty() and welded and misses.is_empty() and unsewn.is_empty() else Look.c("bad"))
 	status.remove_theme_color_override("font_color")
 	status.text = "Watching dress/dress.json, a save rebuilds · dress.glb %s · drag to orbit, wheel to zoom" % ("written" if err == OK else "not written: " + error_string(err))
 	if shot != "":
@@ -299,3 +312,21 @@ func take_shot() -> void:
 			bad.append("%s %s" % [c.name, c.get_global_rect()])
 	print("FIT ok" if bad.is_empty() else "FIT FAIL " + str(bad))
 	quit()
+
+func set_texture() -> void:
+	var t := Build.texture()
+	shader_mat.set_shader_parameter("tex", t)
+	shader_mat.set_shader_parameter("tex_linear", t)
+
+# The colour checker's last record (chart.gd writes chart.json): the material in texture mode is the one it scored.
+func read_chart() -> void:
+	var rec = JSON.parse_string(FileAccess.get_file_as_string(Build.dir() + "chart.json"))
+	if not rec is Dictionary or not rec.has("lanes"):
+		chart_label.text = "Colour checker not run: chart.gd"
+		chart_label.add_theme_color_override("font_color", Look.c("warn"))
+		return
+	var lit: float = rec.lanes[0].mean
+	var shade: float = rec.lanes[1].mean
+	var ok: bool = lit <= 2.0 and shade <= 2.0 and rec.lanes[2].mean > 2.0 and rec.lanes[3].mean > 2.0
+	chart_label.text = "Colour checker dE00: lit %.2f · shade %.2f · %s" % [lit, shade, "pass" if ok else "fail"]
+	chart_label.add_theme_color_override("font_color", Look.c("good") if ok else Look.c("bad"))

@@ -1,12 +1,17 @@
-// Spike 6011 viewer: one shader, four ways to read the union's vertex data.
+// Spike 6011: the dress's material, held to the colour checker (chart.gd): toon shading as three-vrm's MToon
+// does it, with the texture as the lit colour and the texture times the shade colour on the side away from the
+// light. No ambient: what the light does not reach is the shade colour, as the chart measures it.
+// mode 1 to 3 are the viewer's attribute views (part by UV2, vertex colour, bone), drawn with the same light.
 shader_type spatial;
-render_mode cull_back;
+render_mode cull_disabled, specular_disabled, ambient_light_disabled; // double-sided cloth
 
 uniform sampler2D tex : source_color, filter_nearest;
-uniform int mode = 0;             // 0 texture by UV, 1 part by UV2, 2 vertex colour, 3 bone
-uniform bool planted = false;     // UV moved to each column's middle row: the stripes must go
+uniform sampler2D tex_linear : filter_nearest; // the planted lane: the same texture read as linear
+uniform bool linear_lane = false;
+uniform vec4 shade_color : source_color = vec4(0.784, 0.706, 0.824, 1.0); // #C8B4D2, as level 1
+uniform int mode = 0;
+uniform bool planted = false; // UV moved to each column's middle row: the stripes must go
 uniform vec4 part_colours[12] : source_color;
-uniform int part_count = 16;
 
 varying vec2 v_uv2;
 varying vec4 v_colour;
@@ -22,15 +27,19 @@ void fragment() {
 	vec3 c;
 	if (mode == 0) {
 		vec2 uv = planted ? vec2(UV.x, 0.5) : UV;
-		c = texture(tex, uv).rgb;
+		c = linear_lane ? texture(tex_linear, uv).rgb : texture(tex, uv).rgb;
 	} else if (mode == 1) {
-		int i = int(round(v_uv2.x));
-		c = part_colours[i % 12].rgb;
+		c = part_colours[int(round(v_uv2.x)) % 12].rgb;
 	} else if (mode == 2) {
 		c = v_colour.rgb;
 	} else {
 		c = part_colours[int(round(v_bone)) * 2 % 12].rgb;
 	}
 	ALBEDO = c;
-	ROUGHNESS = 1.0;
+}
+
+void light() {
+	// A hard toon step on the light's side; cloth is double-sided, so the face the camera sees decides.
+	float lit = step(0.0, dot(NORMAL, LIGHT));
+	DIFFUSE_LIGHT += mix(shade_color.rgb, vec3(1.0), lit) * LIGHT_COLOR * ATTENUATION;
 }

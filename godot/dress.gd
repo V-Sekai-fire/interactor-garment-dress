@@ -1,9 +1,11 @@
 # Spike 6011, one shot: build the dress through CSG (dress_build.gd), print what the union kept, write dress.glb.
-# Run: godot --headless --path . --script dress.gd [-- --plant-capped | --plant-loose]
+# Run: godot --headless --path . --script dress.gd [-- --plant-capped | --plant-loose | --plant-shift]
 #   --plant-capped builds every part as a capped solid (the first, unwearable design): the body and arm lines must
 #   then cross triangles, and the run exits 1.
 #   --plant-loose moves the buttons 5 mm off the bodice, as the first design had them: the union must then be more
 #   than one piece, and the run exits 1.
+#   --plant-shift reads every UV one column (16 px) to the right: vertices must then read other colours, and the run
+#   exits 1.
 extends SceneTree
 
 const Build = preload("res://dress_build.gd")
@@ -36,6 +38,20 @@ func run() -> void:
 	var open: Dictionary = rep.get("open", {})
 	if open.values().any(func(h): return h > 0):
 		printerr("not wearable: a body or arm line crosses the cloth")
+		quit(1)
+		return
+	var shift := Vector2(0.25, 0) if OS.get_cmdline_user_args().has("--plant-shift") else Vector2.ZERO
+	var misses := Build.colour_misses(out.mesh, parts, shift)
+	print("vertices reading another part's colour: ", misses if not misses.is_empty() else "none")
+	if not misses.is_empty():
+		printerr("UVs miss the texture: %s" % misses)
+		quit(1)
+		return
+	var seams: Dictionary = await Build.seams(root, parts)
+	var loose := seams.keys().filter(func(k): return seams[k] < 1.0)
+	print("seams (mm^3 shared with the part each hangs from): ", seams.keys().map(func(k): return "%s %.0f" % [k, seams[k]]))
+	if not loose.is_empty():
+		printerr("not sewn: %s share no volume with what they hang from, so they would fall off" % ", ".join(loose))
 		quit(1)
 		return
 	if rep.pieces.size() != 1:

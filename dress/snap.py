@@ -1,7 +1,7 @@
-"""Draw the baked dress (dress.gltf) with three-vrm's MToon in headless Firefox and save a PNG.
+"""Draw the dress (dress.usdz, SolidCraft's OpenUSD export) with three-vrm's MToon in headless Firefox and save a PNG.
 
-Run from this folder: uvx --with selenium python snap.py [out.png] [yaw degrees]   (needs geckodriver on PATH,
-`npm install` in ../chart, and dress.gltf from bake.py). Serves the spike folder on a free port.
+Run from this folder: uvx --with selenium python snap.py [out.png] [query, e.g. yaw=135 or uv=mid]   (needs geckodriver on PATH,
+`npm install` in ../chart, and dress.usdz from solidcraft-cli). Serves the spike folder on a free port.
 """
 import functools, http.server, sys, threading, time
 from selenium import webdriver
@@ -17,7 +17,7 @@ opts.add_argument("--width=800")
 opts.add_argument("--height=1000")
 d = webdriver.Firefox(options=opts)
 try:
-    d.get(f"http://127.0.0.1:{srv.server_address[1]}/dress/index.html?yaw={sys.argv[2] if len(sys.argv) > 2 else 0}")
+    d.get(f"http://127.0.0.1:{srv.server_address[1]}/dress/index.html?{sys.argv[2] if len(sys.argv) > 2 else ""}")
     for _ in range(400):
         if d.title == "done":
             break

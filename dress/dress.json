@@ -3027,6 +3027,694 @@
     "body_name": "Button4",
     "name": "Button4"
    }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 0,
+    "body_name": "Bodice",
+    "frame": {
+     "origin": [
+      -62500,
+      0,
+      440
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -178
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 1,
+    "body_name": "Peplum",
+    "frame": {
+     "origin": [
+      -62500,
+      0,
+      440
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -178
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 2,
+    "body_name": "Overskirt",
+    "frame": {
+     "origin": [
+      -187500,
+      0,
+      300
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -236
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 3,
+    "body_name": "Hem1",
+    "frame": {
+     "origin": [
+      -187500,
+      0,
+      890625
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -1000000
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 4,
+    "body_name": "Hem2",
+    "frame": {
+     "origin": [
+      -187500,
+      0,
+      921875
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -1000000
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 5,
+    "body_name": "Hem3",
+    "frame": {
+     "origin": [
+      -187500,
+      0,
+      945312.5
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -1000000
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 6,
+    "body_name": "Hem4",
+    "frame": {
+     "origin": [
+      -187500,
+      0,
+      976562.5
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -1000000
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 7,
+    "body_name": "Petticoat",
+    "frame": {
+     "origin": [
+      -312500,
+      0,
+      64
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -16
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 8,
+    "body_name": "SleeveR",
+    "frame": {
+     "origin": [
+      58,
+      0,
+      -437500
+     ],
+     "u": [
+      0,
+      0,
+      1000000
+     ],
+     "v": [
+      60,
+      0,
+      0
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 10,
+    "body_name": "SleeveL",
+    "frame": {
+     "origin": [
+      -58,
+      0,
+      -437500
+     ],
+     "u": [
+      0,
+      0,
+      1000000
+     ],
+     "v": [
+      -60,
+      0,
+      0
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 9,
+    "body_name": "CuffR",
+    "frame": {
+     "origin": [
+      -562500,
+      0,
+      446
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -56
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 11,
+    "body_name": "CuffL",
+    "frame": {
+     "origin": [
+      -562500,
+      0,
+      446
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -56
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 12,
+    "body_name": "Button1",
+    "frame": {
+     "origin": [
+      -687500,
+      0,
+      373.5
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -61
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 13,
+    "body_name": "Button2",
+    "frame": {
+     "origin": [
+      -687500,
+      0,
+      373.5
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -61
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 14,
+    "body_name": "Button3",
+    "frame": {
+     "origin": [
+      -687500,
+      0,
+      373.5
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -61
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
+  },
+  {
+   "command": "render.surface.import",
+   "params": {
+    "name": "Dress",
+    "set": {
+     "width": 64,
+     "height": 64,
+     "job": {
+      "method": "gpu_path",
+      "options": {}
+     }
+    },
+    "body_index": 15,
+    "body_name": "Button4",
+    "frame": {
+     "origin": [
+      -687500,
+      0,
+      373.5
+     ],
+     "u": [
+      1000000,
+      0,
+      0
+     ],
+     "v": [
+      0,
+      0,
+      -61
+     ]
+    },
+    "maps": {
+     "base_color_srgb": {
+      "path": "dress.png"
+     }
+    },
+    "provenance": {
+     "author": "V-Sekai Fire",
+     "source": "garrison spike 6011 gen_dress.mjs",
+     "license": "MIT"
+    }
+   }
   }
  ],
  "parts": [

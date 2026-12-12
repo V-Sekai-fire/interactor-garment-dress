@@ -3,8 +3,9 @@
 Goal: rebuild the look of MinionsArt's "Cute Dress" (Sketchfab, 2018-04-06,
 3,572 faces, a 64 x 64 texture, "Lazy Unwrapping") as an original Garrison
 garment: parts lofted in SolidCraft, UVs set by a rule instead of unwrapping,
-one original 64 x 64 texture, baked to glTF. The MinionsArt model is a
-reference to study, not an input: its files are not used.
+one original 64 x 64 texture, all written by SolidCraft to OpenUSD. The
+MinionsArt model is a reference to study, not an input: its files are not
+used.
 
 ## What the reference shows
 
@@ -44,17 +45,30 @@ row is ruled, flat quads in rows like the reference's, where a loft through
 all the sections at once is one smooth surface. With `--chord 1000` each ruled
 quad exports as two triangles.
 The script runs headless:
-`solidcraft-cli run dress.json --out dress.obj --chord 1000`.
+`solidcraft-cli run dress.json --save dress.sc --chord 1000`.
 
-The UV rule, applied by the bake to each part's vertices:
+The UVs and the material are SolidCraft's too (the spike's rule: if
+SolidCraft cannot write them, it fails). The script ends with one
+`render.surface.import` a part: it embeds our texture in the design, in a
+render setup named `Dress`, through a planar frame. A frame maps a point
+`p` to `((p - origin)·u / |u|², (p - origin)·v / |v|²)`, and the frames
+give the UV rule:
 
-- `u`: the centre of the part's colour column in the texture.
-- `v`: the vertex's height along the part's axis, 0 at its top and 1 at its
-  bottom; the overskirt's last rows cross the striped rows of its column.
+- `u`: the centre of the part's colour column in the texture. The frame's
+  `u` is 10⁶ mm long, so across the dress a part's `u` moves under 0.0002
+  (a texel is 0.016).
+- `v`: the vertex's height along its group's axis (Z, or X for a sleeve), 0
+  at the group's top and 1 at its bottom. A hem band's `v` is pinned to the
+  middle of its stripe rows.
+
+`file.export` to a `.usdz` with `render_setup: "Dress"` writes each mesh's
+`primvars:st` from its frame, a `UsdPreviewSurface` reading the texture, and
+the texture itself into the package. No step after SolidCraft touches the
+file.
 
 The texture is ours: 64 x 64, one vertical gradient column a colour (navy,
-blue, cream, white, gold, light blue), and stripe rows (navy, white, orange)
-at the bottom of the skirt column.
+blue, cream, light blue, orange), and stripe rows (navy, cream, orange) at
+the bottom of the skirt column.
 
 Shading is our toon shader, MToon, starting with three-vrm: the
 `MToonMaterial` of `@pixiv/three-vrm-materials-mtoon` 3.6.1 (MIT, MToon 1.0) on
@@ -96,7 +110,7 @@ Level 2, the dress, only after level 1 passes:
 - [x] Build `solidcraft-cli` and loft one skirt tier from a script.
 - [x] Script every part but the bows; export.
 - [ ] Script the bows.
-- [x] Apply the UV rule and draw the texture; bake to glTF.
+- [x] Apply the UV rule and the texture in SolidCraft; export OpenUSD.
 - [x] Pass the chart through three-vrm's MToon (level 1).
 - [ ] Render the dress with three-vrm's MToon beside the thumbnail and score
   (level 2).
@@ -130,56 +144,51 @@ committed), then `uvx --with selenium python run_chart.py` with geckodriver on
 Built on the desk (Fedora, `solidcraft-cli` 0.61.0 from SolidCraft `733da033`,
 release, built in 29 min 35 s), with the files in `dress/`:
 
-1. `node gen_dress.mjs > dress.json` writes the command script (16 parts, one
-   body a part) and the part list with each part's colour.
-2. `solidcraft-cli run dress.json --save dress.sc --out dress.obj
-   --chord 1000 --param-check strict` runs in about 1 s with no parameter
-   problems, then `solidcraft-cli run --in dress.sc --out solidcraft.usda
-   --chord 1000` exports the saved design. Their only warnings are thin
-   triangles on the hem bands' pleat points. `dress.sc` is SolidCraft's own
-   format (a `solidcraft-container/1` ZIP: the parametric document with its
-   62 steps, and a saved model), to edit the dress in SolidCraft again. Two
-   runs differ only in the step timings its saved model records.
-   `solidcraft-cli eval` gives the same 16 bodies by name, 316 faces and
-   390,008 mm² of area for `dress.json` and `dress.sc`.
-3. `uvx --with usd-core python bake.py` applies the UV rule, draws the
-   64 x 64 texture (`dress.png`) and writes two files:
-   - `dress.gltf`: 16 parts, 1,396 triangles (the reference has 3,572
-     faces), one material, nearest filtering.
-   - `dress.usda`, the intermediate: SolidCraft's OpenUSD stage as text
-     (Z up, metres, root prim `dress`, one `Xform` a part named as in
-     SolidCraft, each a `Mesh` and SolidCraft's exact `BrepArray`) with the
-     UV rule added as `primvars:st` on every mesh and one `UsdPreviewSurface`
-     material reading `dress.png` bound to every part. Pixar's `usd-core`
-     finds 16 meshes (1,168 triangles: SolidCraft meshes the USD itself),
-     each bound to the material with a UV a vertex.
-
-   Two bakes write the same bytes. `dress.obj` and `solidcraft.usda`, the
-   inputs `bake.py` reads, are not committed.
-4. `uvx --with selenium python snap.py out.png [yaw]` draws `dress.gltf` with
-   three-vrm's MToon as the chart passed it (`index.html`, `view.js`).
-   `usd.html` draws `dress.usda` the same way through three.js's
-   `USDLoader`, from the stage's own UVs and material; it looks the same.
+1. `node gen_dress.mjs > dress.json` writes the command script (16 parts,
+   one body a part, then 16 `render.surface.import`) and draws the texture,
+   `dress.png` (64 x 64, one gradient column a colour, the hem stripes at the
+   bottom of the skirt column).
+2. `solidcraft-cli run dress.json --save dress.sc --chord 1000
+   --param-check strict` runs in about 1 s with no parameter problems. Its
+   only warnings are thin triangles on the hem bands' pleat points.
+   `dress.sc` is SolidCraft's own format (a `solidcraft-container/1` ZIP:
+   the parametric document with its 62 steps, the render setup with the
+   texture embedded, and a saved model), to edit the dress in SolidCraft
+   again. Two runs differ only in the step timings its saved model records.
+3. `solidcraft-cli run export.json --in dress.sc` (`export.json`: one
+   `file.export` to `dress.usdz` with `render_setup: "Dress"` and
+   `chord: 1000`) writes `dress.usdz`, the
+   intermediate: OpenUSD, Z up, metres, root prim `dress`, one `Xform` a part
+   named as in SolidCraft, each with its mesh, SolidCraft's exact
+   `BrepArray`, `primvars:st` and a bound `UsdPreviewSurface`, and
+   `dress.png` packaged. Pixar's `usd-core` finds 16 meshes, 1,168 triangles
+   (the reference has 3,572 faces), each with a UV a vertex. Two exports
+   write the same bytes.
+4. `uvx --with selenium python snap.py out.png [query]` draws `dress.usdz`
+   through three.js's `USDLoader` with three-vrm's MToon as the chart passed
+   it (`index.html`, `view.js`), from the package's own UVs and texture.
    Serve this spike's folder (`python3 -m http.server`) and open
-   `dress/usd.html`. `dress/usd.html?uv=mid` is the planted lane: every
-   vertex of a part at its column's middle row. With the stage's UVs, the
-   hem region shows navy, orange and cream stripes (12,744, 4,643 and 7,377
-   pixels); with `uv=mid` it shows no navy or orange at all (the hem is
-   plain skirt blue, and the 8,795 cream pixels are the petticoat), so the
-   stripes come from the UVs reading the texture.
+   `dress/index.html`.
 
 | Front | From behind, three quarters |
 | --- | --- |
 | ![front](dress/render-front.png) | ![back](dress/render-back-quarter.png) |
 
-What it shows: the hem bands' navy, cream and orange stripes come from the
-texture's skirt column through the UV rule, not from separate materials, and
-the overskirt's pleats and the petticoat's zigzag are geometry.
+What it shows: the overskirt's pleats and the petticoat's zigzag are
+geometry, and the hem bands' navy, cream and orange stripes come from the
+texture's skirt column through SolidCraft's UVs, not from separate
+materials. `index.html?uv=mid` is the planted lane: every vertex of a part
+at its column's middle row. With SolidCraft's UVs the hem region shows navy,
+cream and orange (12,744, 9,771 and 1,944 pixels); with `uv=mid` it shows no
+navy or orange (the hem is plain skirt blue, and the 8,795 cream pixels are
+the petticoat).
 
 - The first export, one smooth loft a part at the default chord, was a
-  9.3 MB OBJ; ruled rows at `--chord 1000` give the 1,396 triangles above.
+  9.3 MB OBJ; ruled rows at `--chord 1000` give the triangle count above.
 - The petticoat first started above the hem (z 140) and showed through the
   hem's pleat troughs; it now starts inside the last band (z 64).
+- SolidCraft writes the UVs and texture only into a `.usdz` package with a
+  render setup; a plain `.usda` export has neither.
 
 Not measured: level 2. It needs the reference thumbnail, which is not on the
 desk, and masks for its regions.

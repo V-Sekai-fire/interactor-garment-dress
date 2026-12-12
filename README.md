@@ -50,32 +50,35 @@ The texture is ours: 64 x 64, one vertical gradient column a colour (navy,
 blue, cream, white, gold, light blue), and stripe rows (navy, white, orange)
 at the bottom of the skirt column.
 
-Shading is our toon shader, MToon (the Godot-MToon-Shader of the
-model-explorer addon, the one the stream avatar uses): the texture as
-`_MainTex`, a shade colour a material, one white sun. The spike renders with
-it in the desk's Godot as a checking tool; what draws glTF in the browser
-client is open in `docs/tech-inventory.md`.
+Shading is our toon shader, MToon, starting with three-vrm: the
+`MToonMaterial` of `@pixiv/three-vrm-materials-mtoon` 3.6.1 (MIT, MToon 1.0) on
+three.js 0.187.0, drawn in a page. The texture is `map` (sRGB), each part's
+shade colour is `shadeColorFactor`, and one white directional light shines.
+The libraries are fetched at a pinned version by the spike's harness, not
+committed.
 
 ## Gate (written before the run)
 
 Colour is held to the colour checker rule (the `toon-to-pbr-chart` method):
 nothing is scored against the reference until the renderer passes the chart.
 
-Level 1, the chart through MToon:
+Level 1, the chart through three-vrm's MToon:
 
 - [ ] Success: the 24 patches of the ColorChecker Classic (Lab D50, the
-  Lab-consistent sRGB column of `colorchecker2005.csv`), each a 4 x 4 texture
-  used as `_MainTex` and `_ShadeTexture` with `_Color` white and the dress's
-  shade colour encoded with `linear_to_srgb()`, rendered lit (sun from the
-  front) and shaded (sun from behind), one Godot process a configuration:
-  CIEDE2000 mean at most 2 for both, against the patch (lit) and the patch
-  times the shade factor in linear light (shade).
-- [ ] Planted lane: the shade colour passed raw, not sRGB-encoded, must miss
-  (the method measured mean dE00 5 to 10 for that mistake).
+  Lab-consistent sRGB column of `colorchecker2005.csv`), each a 4 x 4 sRGB
+  texture used as `map` and `shadeMultiplyTexture` with `color` white and the
+  dress's shade colour as `shadeColorFactor`, drawn lit (light from the front)
+  and shaded (light from behind), one page load a configuration, read back
+  from the canvas: CIEDE2000 mean at most 2 for both, against the patch (lit)
+  and the patch times the shade colour in linear light (shade). The light's
+  intensity for three.js is found on this chart, not copied from Godot.
+- [ ] Planted lane: the patch textures left in linear colour space (no
+  `colorSpace = SRGBColorSpace`) must miss.
 
 Level 2, the dress, only after level 1 passes:
 
-- [ ] Success: rendered with MToon from the reference thumbnail's camera, the
+- [ ] Success: rendered with three-vrm's MToon from the reference
+  thumbnail's camera, the
   mean CIEDE2000 of each region (bodice, skirt, hem bands, sleeves, petticoat,
   bow) to the same region of the thumbnail is at most 10, and the dress has at
   most 3,572 triangles.
@@ -87,7 +90,8 @@ Level 2, the dress, only after level 1 passes:
 - [ ] Build `solidcraft-cli` and loft one skirt tier from a script.
 - [ ] Script every part; export.
 - [ ] Apply the UV rule and draw the texture; bake to glTF.
-- [ ] Pass the chart through MToon (level 1).
-- [ ] Render the dress with MToon beside the thumbnail and score (level 2).
+- [ ] Pass the chart through three-vrm's MToon (level 1).
+- [ ] Render the dress with three-vrm's MToon beside the thumbnail and score
+  (level 2).
 
 Not measured: anything above; this is the plan.

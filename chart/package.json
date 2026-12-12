@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "name": "spike-6011-chart",
+  "dependencies": {
+    "three": "0.187.0",
+    "@pixiv/three-vrm-materials-mtoon": "3.6.1"
+  }
+}

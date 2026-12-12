@@ -64,7 +64,7 @@ nothing is scored against the reference until the renderer passes the chart.
 
 Level 1, the chart through three-vrm's MToon:
 
-- [ ] Success: the 24 patches of the ColorChecker Classic (Lab D50, the
+- [x] Success: the 24 patches of the ColorChecker Classic (Lab D50, the
   Lab-consistent sRGB column of `colorchecker2005.csv`), each a 4 x 4 sRGB
   texture used as `map` and `shadeMultiplyTexture` with `color` white and the
   dress's shade colour as `shadeColorFactor`, drawn lit (light from the front)
@@ -72,7 +72,7 @@ Level 1, the chart through three-vrm's MToon:
   from the canvas: CIEDE2000 mean at most 2 for both, against the patch (lit)
   and the patch times the shade colour in linear light (shade). The light's
   intensity for three.js is found on this chart, not copied from Godot.
-- [ ] Planted lane: the patch textures left in linear colour space (no
+- [x] Planted lane: the patch textures left in linear colour space (no
   `colorSpace = SRGBColorSpace`) must miss.
 
 Level 2, the dress, only after level 1 passes:
@@ -90,8 +90,32 @@ Level 2, the dress, only after level 1 passes:
 - [ ] Build `solidcraft-cli` and loft one skirt tier from a script.
 - [ ] Script every part; export.
 - [ ] Apply the UV rule and draw the texture; bake to glTF.
-- [ ] Pass the chart through three-vrm's MToon (level 1).
+- [x] Pass the chart through three-vrm's MToon (level 1).
 - [ ] Render the dress with three-vrm's MToon beside the thumbnail and score
   (level 2).
 
-Not measured: anything above; this is the plan.
+## Level 1 record
+
+Measured on the desk (Fedora, headless Firefox through geckodriver, three.js
+r187, `@pixiv/three-vrm-materials-mtoon` 3.6.1, shade colour `#C8B4D2`,
+`MToonMaterial` defaults otherwise), with `chart/run_chart.py`:
+
+| Lane | Light | Textures | Mean dE00 | Max dE00 |
+| --- | --- | --- | --- | --- |
+| lit | front | sRGB | 0.31 | 2.89 (18 cyan) |
+| shade | behind | sRGB | 0.19 | 0.52 (1 dark skin) |
+| planted lit | front | linear | 18.03 | 28.28 |
+| planted shade | behind | linear | 14.95 | 20.08 |
+
+- The intensity found on the chart is pi (3.1416): three.js lights are
+  physical, and MToon's lit term carries Lambert's 1/pi. On a scan of 0.5 to
+  2.0 by 0.05 the lit mean falls from 28.6 to 8.6; pi gives 0.31.
+- Cyan's 2.89 is its gamut clip: the patch is outside sRGB and the CSV marks
+  it so. Every other patch is under 0.75.
+- Both success lanes pass (mean at most 2) and both planted lanes miss.
+
+Run it again: `npm install` in `chart/` (pinned in `chart/package.json`, not
+committed), then `uvx --with selenium python run_chart.py` with geckodriver on
+`PATH`.
+
+Not measured: level 2 and the SolidCraft work above.

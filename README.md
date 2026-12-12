@@ -29,16 +29,22 @@ sheets, 2026-12-11):
 | Part | SolidCraft |
 | --- | --- |
 | Overskirt | `surface.loft` from a waist polygon to a pleated hem star |
-| Petticoat | `surface.loft` from a ring to a jagged star |
+| Hem bands | four `surface.loft` bands that carry on the pleats |
+| Petticoat | `surface.loft` from a ring tucked in the hem to a jagged star |
 | Peplum | `surface.loft` from a ring to a polygon pointed at the front |
 | Bodice | `surface.loft` of elliptical polygon sections |
-| Sleeves | `surface.loft` of a puff profile's rings; a torus cuff |
-| Buttons | `solid.sphere` |
-| Bows | lofted loops and thin tails |
+| Sleeves | `surface.loft` of a puff profile's rings; a lofted cuff band |
+| Buttons | `solid.cylinder`, four on the placket |
+| Bows | lofted loops and thin tails (not scripted yet) |
 
 Sections are closed polylines (`sketch.line` with `closed: true`) on offset
-planes, so the faces come out flat in rows without tessellation tuning. The
-script runs headless: `solidcraft-cli run dress.json --out dress.obj`.
+planes. A part of more than two sections is lofted one pair of neighbouring
+sections at a time and the rows sewn into one body (`surface.stitch`), so each
+row is ruled, flat quads in rows like the reference's, where a loft through
+all the sections at once is one smooth surface. With `--chord 1000` each ruled
+quad exports as two triangles.
+The script runs headless:
+`solidcraft-cli run dress.json --out dress.obj --chord 1000`.
 
 The UV rule, applied by the bake to each part's vertices:
 
@@ -87,9 +93,10 @@ Level 2, the dress, only after level 1 passes:
 
 ## Work
 
-- [ ] Build `solidcraft-cli` and loft one skirt tier from a script.
-- [ ] Script every part; export.
-- [ ] Apply the UV rule and draw the texture; bake to glTF.
+- [x] Build `solidcraft-cli` and loft one skirt tier from a script.
+- [x] Script every part but the bows; export.
+- [ ] Script the bows.
+- [x] Apply the UV rule and draw the texture; bake to glTF.
 - [x] Pass the chart through three-vrm's MToon (level 1).
 - [ ] Render the dress with three-vrm's MToon beside the thumbnail and score
   (level 2).
@@ -118,4 +125,34 @@ Run it again: `npm install` in `chart/` (pinned in `chart/package.json`, not
 committed), then `uvx --with selenium python run_chart.py` with geckodriver on
 `PATH`.
 
-Not measured: level 2 and the SolidCraft work above.
+## Build record
+
+Built on the desk (Fedora, `solidcraft-cli` 0.61.0 from SolidCraft `733da033`,
+release, built in 29 min 35 s), with the files in `dress/`:
+
+1. `node gen_dress.mjs > dress.json` writes the command script (16 parts, one
+   body a part) and the part list with each part's colour.
+2. `solidcraft-cli run dress.json --out dress.obj --chord 1000
+   --param-check strict` runs in about 1 s with no parameter problems. Its
+   only warnings are thin triangles on the hem bands' pleat points.
+3. `python3 bake.py` applies the UV rule, draws the 64 x 64 texture
+   (`dress.png`) and writes `dress.gltf`: 16 parts, 1,396 triangles (the
+   reference has 3,572 faces), one material, nearest filtering.
+4. `uvx --with selenium python snap.py out.png [yaw]` draws `dress.gltf` with
+   three-vrm's MToon as the chart passed it (`index.html`, `view.js`).
+
+| Front | From behind, three quarters |
+| --- | --- |
+| ![front](dress/render-front.png) | ![back](dress/render-back-quarter.png) |
+
+What it shows: the hem bands' navy, cream and orange stripes come from the
+texture's skirt column through the UV rule, not from separate materials, and
+the overskirt's pleats and the petticoat's zigzag are geometry.
+
+- The first export, one smooth loft a part at the default chord, was a
+  9.3 MB OBJ; ruled rows at `--chord 1000` give the 1,396 triangles above.
+- The petticoat first started above the hem (z 140) and showed through the
+  hem's pleat troughs; it now starts inside the last band (z 64).
+
+Not measured: level 2. It needs the reference thumbnail, which is not on the
+desk, and masks for its regions.

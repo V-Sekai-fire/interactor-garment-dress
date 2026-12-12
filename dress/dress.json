@@ -1,0 +1,3102 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "300",
+    "name": "S1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -42
+     ],
+     [
+      21.05,
+      -38.8
+     ],
+     [
+      38.89,
+      -29.7
+     ],
+     [
+      50.81,
+      -16.07
+     ],
+     [
+      55,
+      0
+     ],
+     [
+      50.81,
+      16.07
+     ],
+     [
+      38.89,
+      29.7
+     ],
+     [
+      21.05,
+      38.8
+     ],
+     [
+      0,
+      42
+     ],
+     [
+      -21.05,
+      38.8
+     ],
+     [
+      -38.89,
+      29.7
+     ],
+     [
+      -50.81,
+      16.07
+     ],
+     [
+      -55,
+      0
+     ],
+     [
+      -50.81,
+      -16.07
+     ],
+     [
+      -38.89,
+      -29.7
+     ],
+     [
+      -21.05,
+      -38.8
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "340",
+    "name": "S2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -45
+     ],
+     [
+      22.58,
+      -41.57
+     ],
+     [
+      41.72,
+      -31.82
+     ],
+     [
+      54.51,
+      -17.22
+     ],
+     [
+      59,
+      0
+     ],
+     [
+      54.51,
+      17.22
+     ],
+     [
+      41.72,
+      31.82
+     ],
+     [
+      22.58,
+      41.57
+     ],
+     [
+      0,
+      45
+     ],
+     [
+      -22.58,
+      41.57
+     ],
+     [
+      -41.72,
+      31.82
+     ],
+     [
+      -54.51,
+      17.22
+     ],
+     [
+      -59,
+      0
+     ],
+     [
+      -54.51,
+      -17.22
+     ],
+     [
+      -41.72,
+      -31.82
+     ],
+     [
+      -22.58,
+      -41.57
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "385",
+    "name": "S3"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -52
+     ],
+     [
+      25.26,
+      -48.04
+     ],
+     [
+      46.67,
+      -36.77
+     ],
+     [
+      60.98,
+      -19.9
+     ],
+     [
+      66,
+      0
+     ],
+     [
+      60.98,
+      19.9
+     ],
+     [
+      46.67,
+      36.77
+     ],
+     [
+      25.26,
+      48.04
+     ],
+     [
+      0,
+      52
+     ],
+     [
+      -25.26,
+      48.04
+     ],
+     [
+      -46.67,
+      36.77
+     ],
+     [
+      -60.98,
+      19.9
+     ],
+     [
+      -66,
+      0
+     ],
+     [
+      -60.98,
+      -19.9
+     ],
+     [
+      -46.67,
+      -36.77
+     ],
+     [
+      -25.26,
+      -48.04
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "420",
+    "name": "S4"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -47
+     ],
+     [
+      23.34,
+      -43.42
+     ],
+     [
+      43.13,
+      -33.23
+     ],
+     [
+      56.36,
+      -17.99
+     ],
+     [
+      61,
+      0
+     ],
+     [
+      56.36,
+      17.99
+     ],
+     [
+      43.13,
+      33.23
+     ],
+     [
+      23.34,
+      43.42
+     ],
+     [
+      0,
+      47
+     ],
+     [
+      -23.34,
+      43.42
+     ],
+     [
+      -43.13,
+      33.23
+     ],
+     [
+      -56.36,
+      17.99
+     ],
+     [
+      -61,
+      0
+     ],
+     [
+      -56.36,
+      -17.99
+     ],
+     [
+      -43.13,
+      -33.23
+     ],
+     [
+      -23.34,
+      -43.42
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "440",
+    "name": "S5"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -42
+     ],
+     [
+      21.05,
+      -38.8
+     ],
+     [
+      38.89,
+      -29.7
+     ],
+     [
+      50.81,
+      -16.07
+     ],
+     [
+      55,
+      0
+     ],
+     [
+      50.81,
+      16.07
+     ],
+     [
+      38.89,
+      29.7
+     ],
+     [
+      21.05,
+      38.8
+     ],
+     [
+      0,
+      42
+     ],
+     [
+      -21.05,
+      38.8
+     ],
+     [
+      -38.89,
+      29.7
+     ],
+     [
+      -50.81,
+      16.07
+     ],
+     [
+      -55,
+      0
+     ],
+     [
+      -50.81,
+      -16.07
+     ],
+     [
+      -38.89,
+      -29.7
+     ],
+     [
+      -21.05,
+      -38.8
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S1"
+     },
+     {
+      "sketch": "S2"
+     }
+    ],
+    "name": "Bodice row 1",
+    "body_name": "Bodice row 1"
+   }
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S2"
+     },
+     {
+      "sketch": "S3"
+     }
+    ],
+    "name": "Bodice row 2",
+    "body_name": "Bodice row 2"
+   }
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S3"
+     },
+     {
+      "sketch": "S4"
+     }
+    ],
+    "name": "Bodice row 3",
+    "body_name": "Bodice row 3"
+   }
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S4"
+     },
+     {
+      "sketch": "S5"
+     }
+    ],
+    "name": "Bodice row 4",
+    "body_name": "Bodice row 4"
+   }
+  },
+  {
+   "command": "surface.stitch",
+   "params": {
+    "bodies": [
+     "Bodice row 1",
+     "Bodice row 2",
+     "Bodice row 3",
+     "Bodice row 4"
+    ],
+    "body_name": "Bodice",
+    "allow_open": true,
+    "name": "Bodice sewn"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "308",
+    "name": "S6"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -45
+     ],
+     [
+      22.2,
+      -41.57
+     ],
+     [
+      41.01,
+      -31.82
+     ],
+     [
+      53.59,
+      -17.22
+     ],
+     [
+      58,
+      0
+     ],
+     [
+      53.59,
+      17.22
+     ],
+     [
+      41.01,
+      31.82
+     ],
+     [
+      22.2,
+      41.57
+     ],
+     [
+      0,
+      45
+     ],
+     [
+      -22.2,
+      41.57
+     ],
+     [
+      -41.01,
+      31.82
+     ],
+     [
+      -53.59,
+      17.22
+     ],
+     [
+      -58,
+      0
+     ],
+     [
+      -53.59,
+      -17.22
+     ],
+     [
+      -41.01,
+      -31.82
+     ],
+     [
+      -22.2,
+      -41.57
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "262",
+    "name": "S7"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -92
+     ],
+     [
+      33.68,
+      -68.37
+     ],
+     [
+      62.23,
+      -52.33
+     ],
+     [
+      81.3,
+      -28.32
+     ],
+     [
+      88,
+      0
+     ],
+     [
+      81.3,
+      28.32
+     ],
+     [
+      62.23,
+      52.33
+     ],
+     [
+      33.68,
+      68.37
+     ],
+     [
+      0,
+      74
+     ],
+     [
+      -33.68,
+      68.37
+     ],
+     [
+      -62.23,
+      52.33
+     ],
+     [
+      -81.3,
+      28.32
+     ],
+     [
+      -88,
+      0
+     ],
+     [
+      -81.3,
+      -28.32
+     ],
+     [
+      -62.23,
+      -52.33
+     ],
+     [
+      -33.68,
+      -68.37
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S6"
+     },
+     {
+      "sketch": "S7"
+     }
+    ],
+    "name": "Peplum",
+    "body_name": "Peplum"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "300",
+    "name": "S8"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -43
+     ],
+     [
+      21.43,
+      -39.73
+     ],
+     [
+      39.6,
+      -30.41
+     ],
+     [
+      51.74,
+      -16.46
+     ],
+     [
+      56,
+      0
+     ],
+     [
+      51.74,
+      16.46
+     ],
+     [
+      39.6,
+      30.41
+     ],
+     [
+      21.43,
+      39.73
+     ],
+     [
+      0,
+      43
+     ],
+     [
+      -21.43,
+      39.73
+     ],
+     [
+      -39.6,
+      30.41
+     ],
+     [
+      -51.74,
+      16.46
+     ],
+     [
+      -56,
+      0
+     ],
+     [
+      -51.74,
+      -16.46
+     ],
+     [
+      -39.6,
+      -30.41
+     ],
+     [
+      -21.43,
+      -39.73
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "230",
+    "name": "S9"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -105.06
+     ],
+     [
+      43.8,
+      -91.41
+     ],
+     [
+      85.94,
+      -74.29
+     ],
+     [
+      105.75,
+      -37.86
+     ],
+     [
+      121.54,
+      0
+     ],
+     [
+      105.75,
+      37.86
+     ],
+     [
+      85.94,
+      74.29
+     ],
+     [
+      43.8,
+      91.41
+     ],
+     [
+      0,
+      105.06
+     ],
+     [
+      -43.8,
+      91.41
+     ],
+     [
+      -85.94,
+      74.29
+     ],
+     [
+      -105.75,
+      37.86
+     ],
+     [
+      -121.54,
+      0
+     ],
+     [
+      -105.75,
+      -37.86
+     ],
+     [
+      -85.94,
+      -74.29
+     ],
+     [
+      -43.8,
+      -91.41
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "150",
+    "name": "S10"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -159
+     ],
+     [
+      59.35,
+      -130.27
+     ],
+     [
+      123.67,
+      -112.43
+     ],
+     [
+      143.29,
+      -53.96
+     ],
+     [
+      174.9,
+      0
+     ],
+     [
+      143.29,
+      53.96
+     ],
+     [
+      123.67,
+      112.43
+     ],
+     [
+      59.35,
+      130.27
+     ],
+     [
+      0,
+      159
+     ],
+     [
+      -59.35,
+      130.27
+     ],
+     [
+      -123.67,
+      112.43
+     ],
+     [
+      -143.29,
+      53.96
+     ],
+     [
+      -174.9,
+      0
+     ],
+     [
+      -143.29,
+      -53.96
+     ],
+     [
+      -123.67,
+      -112.43
+     ],
+     [
+      -59.35,
+      -130.27
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "95",
+    "name": "S11"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -190.08
+     ],
+     [
+      66.89,
+      -149.59
+     ],
+     [
+      145.1,
+      -134.41
+     ],
+     [
+      161.49,
+      -61.96
+     ],
+     [
+      205.2,
+      0
+     ],
+     [
+      161.49,
+      61.96
+     ],
+     [
+      145.1,
+      134.41
+     ],
+     [
+      66.89,
+      149.59
+     ],
+     [
+      0,
+      190.08
+     ],
+     [
+      -66.89,
+      149.59
+     ],
+     [
+      -145.1,
+      134.41
+     ],
+     [
+      -161.49,
+      61.96
+     ],
+     [
+      -205.2,
+      0
+     ],
+     [
+      -161.49,
+      -61.96
+     ],
+     [
+      -145.1,
+      -134.41
+     ],
+     [
+      -66.89,
+      -149.59
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S8"
+     },
+     {
+      "sketch": "S9"
+     }
+    ],
+    "name": "Overskirt row 1",
+    "body_name": "Overskirt row 1"
+   }
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S9"
+     },
+     {
+      "sketch": "S10"
+     }
+    ],
+    "name": "Overskirt row 2",
+    "body_name": "Overskirt row 2"
+   }
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S10"
+     },
+     {
+      "sketch": "S11"
+     }
+    ],
+    "name": "Overskirt row 3",
+    "body_name": "Overskirt row 3"
+   }
+  },
+  {
+   "command": "surface.stitch",
+   "params": {
+    "bodies": [
+     "Overskirt row 1",
+     "Overskirt row 2",
+     "Overskirt row 3"
+    ],
+    "body_name": "Overskirt",
+    "allow_open": true,
+    "name": "Overskirt sewn"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "95",
+    "name": "S12"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -190.08
+     ],
+     [
+      66.89,
+      -149.59
+     ],
+     [
+      145.1,
+      -134.41
+     ],
+     [
+      161.49,
+      -61.96
+     ],
+     [
+      205.2,
+      0
+     ],
+     [
+      161.49,
+      61.96
+     ],
+     [
+      145.1,
+      134.41
+     ],
+     [
+      66.89,
+      149.59
+     ],
+     [
+      0,
+      190.08
+     ],
+     [
+      -66.89,
+      149.59
+     ],
+     [
+      -145.1,
+      134.41
+     ],
+     [
+      -161.49,
+      61.96
+     ],
+     [
+      -205.2,
+      0
+     ],
+     [
+      -161.49,
+      -61.96
+     ],
+     [
+      -145.1,
+      -134.41
+     ],
+     [
+      -66.89,
+      -149.59
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "84",
+    "name": "S13"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -195.43
+     ],
+     [
+      68.64,
+      -153.8
+     ],
+     [
+      148.88,
+      -138.19
+     ],
+     [
+      165.7,
+      -63.71
+     ],
+     [
+      210.55,
+      0
+     ],
+     [
+      165.7,
+      63.71
+     ],
+     [
+      148.88,
+      138.19
+     ],
+     [
+      68.64,
+      153.8
+     ],
+     [
+      0,
+      195.43
+     ],
+     [
+      -68.64,
+      153.8
+     ],
+     [
+      -148.88,
+      138.19
+     ],
+     [
+      -165.7,
+      63.71
+     ],
+     [
+      -210.55,
+      0
+     ],
+     [
+      -165.7,
+      -63.71
+     ],
+     [
+      -148.88,
+      -138.19
+     ],
+     [
+      -68.64,
+      -153.8
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S12"
+     },
+     {
+      "sketch": "S13"
+     }
+    ],
+    "name": "Hem1",
+    "body_name": "Hem1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "84",
+    "name": "S14"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -195.43
+     ],
+     [
+      68.64,
+      -153.8
+     ],
+     [
+      148.88,
+      -138.19
+     ],
+     [
+      165.7,
+      -63.71
+     ],
+     [
+      210.55,
+      0
+     ],
+     [
+      165.7,
+      63.71
+     ],
+     [
+      148.88,
+      138.19
+     ],
+     [
+      68.64,
+      153.8
+     ],
+     [
+      0,
+      195.43
+     ],
+     [
+      -68.64,
+      153.8
+     ],
+     [
+      -148.88,
+      138.19
+     ],
+     [
+      -165.7,
+      63.71
+     ],
+     [
+      -210.55,
+      0
+     ],
+     [
+      -165.7,
+      -63.71
+     ],
+     [
+      -148.88,
+      -138.19
+     ],
+     [
+      -68.64,
+      -153.8
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "79",
+    "name": "S15"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -197.86
+     ],
+     [
+      69.43,
+      -155.71
+     ],
+     [
+      150.6,
+      -139.91
+     ],
+     [
+      167.61,
+      -64.5
+     ],
+     [
+      212.98,
+      0
+     ],
+     [
+      167.61,
+      64.5
+     ],
+     [
+      150.6,
+      139.91
+     ],
+     [
+      69.43,
+      155.71
+     ],
+     [
+      0,
+      197.86
+     ],
+     [
+      -69.43,
+      155.71
+     ],
+     [
+      -150.6,
+      139.91
+     ],
+     [
+      -167.61,
+      64.5
+     ],
+     [
+      -212.98,
+      0
+     ],
+     [
+      -167.61,
+      -64.5
+     ],
+     [
+      -150.6,
+      -139.91
+     ],
+     [
+      -69.43,
+      -155.71
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S14"
+     },
+     {
+      "sketch": "S15"
+     }
+    ],
+    "name": "Hem2",
+    "body_name": "Hem2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "79",
+    "name": "S16"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -197.86
+     ],
+     [
+      69.43,
+      -155.71
+     ],
+     [
+      150.6,
+      -139.91
+     ],
+     [
+      167.61,
+      -64.5
+     ],
+     [
+      212.98,
+      0
+     ],
+     [
+      167.61,
+      64.5
+     ],
+     [
+      150.6,
+      139.91
+     ],
+     [
+      69.43,
+      155.71
+     ],
+     [
+      0,
+      197.86
+     ],
+     [
+      -69.43,
+      155.71
+     ],
+     [
+      -150.6,
+      139.91
+     ],
+     [
+      -167.61,
+      64.5
+     ],
+     [
+      -212.98,
+      0
+     ],
+     [
+      -167.61,
+      -64.5
+     ],
+     [
+      -150.6,
+      -139.91
+     ],
+     [
+      -69.43,
+      -155.71
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "75",
+    "name": "S17"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -199.8
+     ],
+     [
+      70.06,
+      -157.24
+     ],
+     [
+      151.97,
+      -141.28
+     ],
+     [
+      169.14,
+      -65.13
+     ],
+     [
+      214.92,
+      0
+     ],
+     [
+      169.14,
+      65.13
+     ],
+     [
+      151.97,
+      141.28
+     ],
+     [
+      70.06,
+      157.24
+     ],
+     [
+      0,
+      199.8
+     ],
+     [
+      -70.06,
+      157.24
+     ],
+     [
+      -151.97,
+      141.28
+     ],
+     [
+      -169.14,
+      65.13
+     ],
+     [
+      -214.92,
+      0
+     ],
+     [
+      -169.14,
+      -65.13
+     ],
+     [
+      -151.97,
+      -141.28
+     ],
+     [
+      -70.06,
+      -157.24
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S16"
+     },
+     {
+      "sketch": "S17"
+     }
+    ],
+    "name": "Hem3",
+    "body_name": "Hem3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "75",
+    "name": "S18"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -199.8
+     ],
+     [
+      70.06,
+      -157.24
+     ],
+     [
+      151.97,
+      -141.28
+     ],
+     [
+      169.14,
+      -65.13
+     ],
+     [
+      214.92,
+      0
+     ],
+     [
+      169.14,
+      65.13
+     ],
+     [
+      151.97,
+      141.28
+     ],
+     [
+      70.06,
+      157.24
+     ],
+     [
+      0,
+      199.8
+     ],
+     [
+      -70.06,
+      157.24
+     ],
+     [
+      -151.97,
+      141.28
+     ],
+     [
+      -169.14,
+      65.13
+     ],
+     [
+      -214.92,
+      0
+     ],
+     [
+      -169.14,
+      -65.13
+     ],
+     [
+      -151.97,
+      -141.28
+     ],
+     [
+      -70.06,
+      -157.24
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "64",
+    "name": "S19"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -205.15
+     ],
+     [
+      71.8,
+      -161.45
+     ],
+     [
+      155.75,
+      -145.06
+     ],
+     [
+      173.35,
+      -66.88
+     ],
+     [
+      220.27,
+      0
+     ],
+     [
+      173.35,
+      66.88
+     ],
+     [
+      155.75,
+      145.06
+     ],
+     [
+      71.8,
+      161.45
+     ],
+     [
+      0,
+      205.15
+     ],
+     [
+      -71.8,
+      161.45
+     ],
+     [
+      -155.75,
+      145.06
+     ],
+     [
+      -173.35,
+      66.88
+     ],
+     [
+      -220.27,
+      0
+     ],
+     [
+      -173.35,
+      -66.88
+     ],
+     [
+      -155.75,
+      -145.06
+     ],
+     [
+      -71.8,
+      -161.45
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S18"
+     },
+     {
+      "sketch": "S19"
+     }
+    ],
+    "name": "Hem4",
+    "body_name": "Hem4"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "64",
+    "name": "S20"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      34.34,
+      -158.89
+     ],
+     [
+      97.78,
+      -134.7
+     ],
+     [
+      146.34,
+      -90
+     ],
+     [
+      172.62,
+      -31.6
+     ],
+     [
+      172.62,
+      31.6
+     ],
+     [
+      146.34,
+      90
+     ],
+     [
+      97.78,
+      134.7
+     ],
+     [
+      34.34,
+      158.89
+     ],
+     [
+      -34.34,
+      158.89
+     ],
+     [
+      -97.78,
+      134.7
+     ],
+     [
+      -146.34,
+      90
+     ],
+     [
+      -172.62,
+      31.6
+     ],
+     [
+      -172.62,
+      -31.6
+     ],
+     [
+      -146.34,
+      -90
+     ],
+     [
+      -97.78,
+      -134.7
+     ],
+     [
+      -34.34,
+      -158.89
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "48",
+    "name": "S21"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      45.92,
+      -215.77
+     ],
+     [
+      107,
+      -149.66
+     ],
+     [
+      195.73,
+      -122.23
+     ],
+     [
+      188.9,
+      -35.12
+     ],
+     [
+      230.88,
+      42.92
+     ],
+     [
+      160.14,
+      100
+     ],
+     [
+      130.78,
+      182.92
+     ],
+     [
+      37.57,
+      176.54
+     ],
+     [
+      -45.92,
+      215.77
+     ],
+     [
+      -107,
+      149.66
+     ],
+     [
+      -195.73,
+      122.23
+     ],
+     [
+      -188.9,
+      35.12
+     ],
+     [
+      -230.88,
+      -42.92
+     ],
+     [
+      -160.14,
+      -100
+     ],
+     [
+      -130.78,
+      -182.92
+     ],
+     [
+      -37.57,
+      -176.54
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S20"
+     },
+     {
+      "sketch": "S21"
+     }
+    ],
+    "name": "Petticoat",
+    "body_name": "Petticoat"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "58",
+    "name": "S22"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      388
+     ],
+     [
+      15,
+      392.02
+     ],
+     [
+      25.98,
+      403
+     ],
+     [
+      30,
+      418
+     ],
+     [
+      25.98,
+      433
+     ],
+     [
+      15,
+      443.98
+     ],
+     [
+      0,
+      448
+     ],
+     [
+      -15,
+      443.98
+     ],
+     [
+      -25.98,
+      433
+     ],
+     [
+      -30,
+      418
+     ],
+     [
+      -25.98,
+      403
+     ],
+     [
+      -15,
+      392.02
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "78",
+    "name": "S23"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      376
+     ],
+     [
+      21,
+      381.63
+     ],
+     [
+      36.37,
+      397
+     ],
+     [
+      42,
+      418
+     ],
+     [
+      36.37,
+      439
+     ],
+     [
+      21,
+      454.37
+     ],
+     [
+      0,
+      460
+     ],
+     [
+      -21,
+      454.37
+     ],
+     [
+      -36.37,
+      439
+     ],
+     [
+      -42,
+      418
+     ],
+     [
+      -36.37,
+      397
+     ],
+     [
+      -21,
+      381.63
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "100",
+    "name": "S24"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      374
+     ],
+     [
+      22,
+      379.89
+     ],
+     [
+      38.11,
+      396
+     ],
+     [
+      44,
+      418
+     ],
+     [
+      38.11,
+      440
+     ],
+     [
+      22,
+      456.11
+     ],
+     [
+      0,
+      462
+     ],
+     [
+      -22,
+      456.11
+     ],
+     [
+      -38.11,
+      440
+     ],
+     [
+      -44,
+      418
+     ],
+     [
+      -38.11,
+      396
+     ],
+     [
+      -22,
+      379.89
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "118",
+    "name": "S25"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      392
+     ],
+     [
+      13,
+      395.48
+     ],
+     [
+      22.52,
+      405
+     ],
+     [
+      26,
+      418
+     ],
+     [
+      22.52,
+      431
+     ],
+     [
+      13,
+      440.52
+     ],
+     [
+      0,
+      444
+     ],
+     [
+      -13,
+      440.52
+     ],
+     [
+      -22.52,
+      431
+     ],
+     [
+      -26,
+      418
+     ],
+     [
+      -22.52,
+      405
+     ],
+     [
+      -13,
+      395.48
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S22"
+     },
+     {
+      "sketch": "S23"
+     }
+    ],
+    "name": "SleeveR row 1",
+    "body_name": "SleeveR row 1"
+   }
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S23"
+     },
+     {
+      "sketch": "S24"
+     }
+    ],
+    "name": "SleeveR row 2",
+    "body_name": "SleeveR row 2"
+   }
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S24"
+     },
+     {
+      "sketch": "S25"
+     }
+    ],
+    "name": "SleeveR row 3",
+    "body_name": "SleeveR row 3"
+   }
+  },
+  {
+   "command": "surface.stitch",
+   "params": {
+    "bodies": [
+     "SleeveR row 1",
+     "SleeveR row 2",
+     "SleeveR row 3"
+    ],
+    "body_name": "SleeveR",
+    "allow_open": true,
+    "name": "SleeveR sewn"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "117",
+    "name": "S26"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      390
+     ],
+     [
+      14,
+      393.75
+     ],
+     [
+      24.25,
+      404
+     ],
+     [
+      28,
+      418
+     ],
+     [
+      24.25,
+      432
+     ],
+     [
+      14,
+      442.25
+     ],
+     [
+      0,
+      446
+     ],
+     [
+      -14,
+      442.25
+     ],
+     [
+      -24.25,
+      432
+     ],
+     [
+      -28,
+      418
+     ],
+     [
+      -24.25,
+      404
+     ],
+     [
+      -14,
+      393.75
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "127",
+    "name": "S27"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      390
+     ],
+     [
+      14,
+      393.75
+     ],
+     [
+      24.25,
+      404
+     ],
+     [
+      28,
+      418
+     ],
+     [
+      24.25,
+      432
+     ],
+     [
+      14,
+      442.25
+     ],
+     [
+      0,
+      446
+     ],
+     [
+      -14,
+      442.25
+     ],
+     [
+      -24.25,
+      432
+     ],
+     [
+      -28,
+      418
+     ],
+     [
+      -24.25,
+      404
+     ],
+     [
+      -14,
+      393.75
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S26"
+     },
+     {
+      "sketch": "S27"
+     }
+    ],
+    "name": "CuffR",
+    "body_name": "CuffR"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-58",
+    "name": "S28"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      388
+     ],
+     [
+      15,
+      392.02
+     ],
+     [
+      25.98,
+      403
+     ],
+     [
+      30,
+      418
+     ],
+     [
+      25.98,
+      433
+     ],
+     [
+      15,
+      443.98
+     ],
+     [
+      0,
+      448
+     ],
+     [
+      -15,
+      443.98
+     ],
+     [
+      -25.98,
+      433
+     ],
+     [
+      -30,
+      418
+     ],
+     [
+      -25.98,
+      403
+     ],
+     [
+      -15,
+      392.02
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-78",
+    "name": "S29"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      376
+     ],
+     [
+      21,
+      381.63
+     ],
+     [
+      36.37,
+      397
+     ],
+     [
+      42,
+      418
+     ],
+     [
+      36.37,
+      439
+     ],
+     [
+      21,
+      454.37
+     ],
+     [
+      0,
+      460
+     ],
+     [
+      -21,
+      454.37
+     ],
+     [
+      -36.37,
+      439
+     ],
+     [
+      -42,
+      418
+     ],
+     [
+      -36.37,
+      397
+     ],
+     [
+      -21,
+      381.63
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-100",
+    "name": "S30"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      374
+     ],
+     [
+      22,
+      379.89
+     ],
+     [
+      38.11,
+      396
+     ],
+     [
+      44,
+      418
+     ],
+     [
+      38.11,
+      440
+     ],
+     [
+      22,
+      456.11
+     ],
+     [
+      0,
+      462
+     ],
+     [
+      -22,
+      456.11
+     ],
+     [
+      -38.11,
+      440
+     ],
+     [
+      -44,
+      418
+     ],
+     [
+      -38.11,
+      396
+     ],
+     [
+      -22,
+      379.89
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-118",
+    "name": "S31"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      392
+     ],
+     [
+      13,
+      395.48
+     ],
+     [
+      22.52,
+      405
+     ],
+     [
+      26,
+      418
+     ],
+     [
+      22.52,
+      431
+     ],
+     [
+      13,
+      440.52
+     ],
+     [
+      0,
+      444
+     ],
+     [
+      -13,
+      440.52
+     ],
+     [
+      -22.52,
+      431
+     ],
+     [
+      -26,
+      418
+     ],
+     [
+      -22.52,
+      405
+     ],
+     [
+      -13,
+      395.48
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S28"
+     },
+     {
+      "sketch": "S29"
+     }
+    ],
+    "name": "SleeveL row 1",
+    "body_name": "SleeveL row 1"
+   }
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S29"
+     },
+     {
+      "sketch": "S30"
+     }
+    ],
+    "name": "SleeveL row 2",
+    "body_name": "SleeveL row 2"
+   }
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S30"
+     },
+     {
+      "sketch": "S31"
+     }
+    ],
+    "name": "SleeveL row 3",
+    "body_name": "SleeveL row 3"
+   }
+  },
+  {
+   "command": "surface.stitch",
+   "params": {
+    "bodies": [
+     "SleeveL row 1",
+     "SleeveL row 2",
+     "SleeveL row 3"
+    ],
+    "body_name": "SleeveL",
+    "allow_open": true,
+    "name": "SleeveL sewn"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-117",
+    "name": "S32"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      390
+     ],
+     [
+      14,
+      393.75
+     ],
+     [
+      24.25,
+      404
+     ],
+     [
+      28,
+      418
+     ],
+     [
+      24.25,
+      432
+     ],
+     [
+      14,
+      442.25
+     ],
+     [
+      0,
+      446
+     ],
+     [
+      -14,
+      442.25
+     ],
+     [
+      -24.25,
+      432
+     ],
+     [
+      -28,
+      418
+     ],
+     [
+      -24.25,
+      404
+     ],
+     [
+      -14,
+      393.75
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-127",
+    "name": "S33"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      390
+     ],
+     [
+      14,
+      393.75
+     ],
+     [
+      24.25,
+      404
+     ],
+     [
+      28,
+      418
+     ],
+     [
+      24.25,
+      432
+     ],
+     [
+      14,
+      442.25
+     ],
+     [
+      0,
+      446
+     ],
+     [
+      -14,
+      442.25
+     ],
+     [
+      -24.25,
+      432
+     ],
+     [
+      -28,
+      418
+     ],
+     [
+      -24.25,
+      404
+     ],
+     [
+      -14,
+      393.75
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S32"
+     },
+     {
+      "sketch": "S33"
+     }
+    ],
+    "name": "CuffL",
+    "body_name": "CuffL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 7,
+    "height": 4,
+    "base": [
+     0,
+     -48.6,
+     316
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Button1",
+    "name": "Button1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 7,
+    "height": 4,
+    "base": [
+     0,
+     -50.4,
+     334
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Button2",
+    "name": "Button2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 7,
+    "height": 4,
+    "base": [
+     0,
+     -52.2,
+     352
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Button3",
+    "name": "Button3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 7,
+    "height": 4,
+    "base": [
+     0,
+     -54,
+     370
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Button4",
+    "name": "Button4"
+   }
+  }
+ ],
+ "parts": [
+  {
+   "name": "Bodice",
+   "color": "#1f2b5c"
+  },
+  {
+   "name": "Peplum",
+   "color": "#1f2b5c"
+  },
+  {
+   "name": "Overskirt",
+   "color": "#2f6fbe"
+  },
+  {
+   "name": "Hem1",
+   "color": "#1f2b5c"
+  },
+  {
+   "name": "Hem2",
+   "color": "#f1e2d3"
+  },
+  {
+   "name": "Hem3",
+   "color": "#e0784a"
+  },
+  {
+   "name": "Hem4",
+   "color": "#1f2b5c"
+  },
+  {
+   "name": "Petticoat",
+   "color": "#f1e2d3"
+  },
+  {
+   "name": "SleeveR",
+   "color": "#f1e2d3"
+  },
+  {
+   "name": "CuffR",
+   "color": "#2f6fbe"
+  },
+  {
+   "name": "SleeveL",
+   "color": "#f1e2d3"
+  },
+  {
+   "name": "CuffL",
+   "color": "#2f6fbe"
+  },
+  {
+   "name": "Button1",
+   "color": "#e0784a",
+   "body": true
+  },
+  {
+   "name": "Button2",
+   "color": "#e0784a",
+   "body": true
+  },
+  {
+   "name": "Button3",
+   "color": "#e0784a",
+   "body": true
+  },
+  {
+   "name": "Button4",
+   "color": "#e0784a",
+   "body": true
+  }
+ ]
+}

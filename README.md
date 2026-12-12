@@ -220,6 +220,20 @@ darkened to the reference's (`#DCCBB8`; the sleeves were 10.7 before).
 
 ![Ours, as level 2 renders it](level2/render-front.png)
 
+Tracing the screencast (`level2/orbit.py`): one thumbnail is one view, and the
+screencast's wireframe orbit (17.5 to 25 s) has 147 distinct frames on a clean
+background. Each frame's silhouette is cut out and compared with our dress
+rendered from 324 angles (`godot/orbit.gd`: every 10 degrees of yaw, pitch -10
+to 70, about 15 s), both scaled to unit area. The camera's poses are traced as
+one smooth path through all the frames (Viterbi; the best pose frame by frame
+jumps between near-mirror views), and it comes out as the reference's
+turntable: yaw 140 down through 0 to 240, a look from above near 23 s, then the
+front. Our dress: mean IoU 0.875 over the 147 frames (min 0.741, 31 frames
+under 0.85); the first shape, its control: 0.661. The worst frames are the
+views from above: there the reference's puffed sleeves stand out further, its
+hem is rounder (ours shows the pleat points), and our collar and shoulders are
+wider. `level2/orbit-orbit-ours.json` holds every frame's pose and score.
+
 The PuzzlePole (`godot/make_puzzlepole.py`, calib-targets 0.18; the
 PuzzleBoard pattern, CC0, wrapped seamlessly round a cylinder, 48 squares
 around and 40 along, small texels) is put in UV2 on the body's parts, the

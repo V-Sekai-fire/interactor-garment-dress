@@ -1,6 +1,7 @@
 # Spike 6011: our dress's silhouette from a grid of camera angles, for tracing the screencast's orbit
 # (../level2/orbit.py). Unlit white on black, 480 x 270, fov 30, the camera orbiting the dress's centre.
-# Run: godot --path . --script orbit.gd [-- --json other.json --out DIR]   (needs a window)
+# Run: godot --path . --script orbit.gd [-- --json other.json --out DIR --poses FILE]   (needs a window)
+# --poses renders only the poses listed (one name a line, as y130_p+70), for the fit's quick scoring.
 extends SceneTree
 const Build = preload("res://dress_build.gd")
 const SIZE := Vector2i(480, 270)
@@ -49,8 +50,15 @@ func run() -> void:
 	var dist := 1.6
 	var dir := arg("--out", Build.dir() + "../level2/orbit-ours/")
 	DirAccess.make_dir_recursive_absolute(dir)
+	var only := {}
+	var poses_file := arg("--poses", "")
+	if poses_file != "":
+		for k in FileAccess.get_file_as_string(poses_file).split("\n", false):
+			only[k] = true
 	for p in PITCHES:
 		for k in YAWS:
+			if not only.is_empty() and not only.has("y%03d_p%+03d" % [k * 10, p]):
+				continue
 			var yaw := deg_to_rad(k * 360.0 / YAWS)
 			var pr := deg_to_rad(float(p))
 			cam.position = c + Vector3(sin(yaw) * cos(pr), sin(pr), cos(yaw) * cos(pr)) * dist
@@ -58,5 +66,5 @@ func run() -> void:
 			await process_frame
 			await process_frame
 			vp.get_texture().get_image().save_png(dir + "y%03d_p%+03d.png" % [k * 10, p])
-	print("wrote %d views to %s" % [YAWS * PITCHES.size(), dir])
+	print("wrote %d views to %s" % [YAWS * PITCHES.size() if only.is_empty() else only.size(), dir])
 	quit()

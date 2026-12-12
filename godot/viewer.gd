@@ -42,6 +42,11 @@ var planted_button: Button
 var pose_button: Button
 var turn_button: Button
 var shot := ""
+# For the orbit fit (../level2/fit.py), driven over MCP: builds counts finished rebuilds (gates included),
+# rebuild() forces one, and request_silhouettes() renders orbit.gd's silhouettes off screen; sil_done counts them.
+var builds := 0
+var sil_done := 0
+var sil_vp: SubViewport
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -326,8 +331,53 @@ func watch() -> void:
 	open_label.add_theme_color_override("font_color", Look.c("good") if shut.is_empty() and welded and misses.is_empty() and unsewn.is_empty() and through.is_empty() else Look.c("bad"))
 	status.remove_theme_color_override("font_color")
 	status.text = "Watching dress/dress.json, a save rebuilds · dress.glb %s · drag to orbit, wheel to zoom" % ("written" if err == OK else "not written: " + error_string(err))
+	builds += 1
 	if shot != "":
 		take_shot.call_deferred()
+
+func rebuild() -> void:
+	mtime = -1
+	watch()
+
+func request_silhouettes(poses: Array, out: String) -> void:
+	_silhouettes.call_deferred(poses, out)
+
+# The same camera as orbit.gd: fov 30, 480 x 270, 1.6 m from the mesh's centre, unlit white on black.
+func _silhouettes(poses: Array, out: String) -> void:
+	if sil_vp == null:
+		sil_vp = SubViewport.new()
+		sil_vp.size = Vector2i(480, 270)
+		sil_vp.own_world_3d = true
+		sil_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		root.add_child(sil_vp)
+		var env := WorldEnvironment.new()
+		env.environment = Environment.new()
+		env.environment.background_mode = Environment.BG_COLOR
+		env.environment.background_color = Color.BLACK
+		sil_vp.add_child(env)
+		var c := Camera3D.new()
+		c.fov = 30
+		sil_vp.add_child(c)
+		var mi := MeshInstance3D.new()
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mi.material_override = mat
+		sil_vp.add_child(mi)
+	var mi: MeshInstance3D = sil_vp.get_child(2)
+	var c: Camera3D = sil_vp.get_child(1)
+	mi.mesh = mesh_node.mesh
+	var centre := mi.mesh.get_aabb().get_center()
+	DirAccess.make_dir_recursive_absolute(out)
+	for k in poses:
+		var yaw_r := deg_to_rad(float(k.substr(1, 3)))
+		var pr := deg_to_rad(float(k.substr(6)))
+		c.position = centre + Vector3(sin(yaw_r) * cos(pr), sin(pr), cos(yaw_r) * cos(pr)) * 1.6
+		c.look_at_from_position(c.position, centre)
+		await process_frame
+		await process_frame
+		sil_vp.get_texture().get_image().save_png(out + k + ".png")
+	sil_done += 1
 
 func take_shot() -> void:
 	turn = false

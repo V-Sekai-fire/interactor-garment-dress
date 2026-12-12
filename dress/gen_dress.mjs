@@ -63,6 +63,9 @@ function loftX(name, color, rows, y0, z0, { n = 12, body = false } = {}) {
 }
 
 const NAVY = '#1f2b5c', BLUE = '#2f6fbe', CREAM = '#dccbb8', ORANGE = '#e0784a', LIGHT_BLUE = '#5b93d6';
+// Shape parameters the orbit fit (../level2/fit.mjs) adjusts; DRESS_PARAMS (JSON) overrides any of them.
+const P = { puff: 1, sleeveX: 128, sleeveZ: 322, pleat: 1, collar: 1, skirt: 1, flare: 1, shoulderX: 58, cap: 1, ...JSON.parse(process.env.DRESS_PARAMS ?? '{}') };
+export const PARAMS = P;
 const N = 16;  // rings of the bodice, collar and peplum
 const NS = 20; // rings of the skirt: ten pleats, as the reference's top view shows
 
@@ -81,7 +84,7 @@ const bodiceAt = (z) => {
 // A sailor collar over the shoulders, starting inside the bodice's top.
 const [nx, ny] = bodiceAt(438);
 // Narrow at the sides (under 55.5 mm), so it never reaches the sleeves (x 58).
-const COLLAR = [[438, nx - 0.2, ny - 0.2], [428, 52, 63], [424, 53, 66]];
+const COLLAR = [[438, nx - 0.2, ny - 0.2], [428, 52 * P.collar, 63 * P.collar], [424, 53 * P.collar, 66 * P.collar]];
 loftZ('Collar', CREAM, COLLAR.map(([z, rx, ry], i) => [z, ring(N, rx, ry, { amp: i === 2 ? 0.04 : 0 })]));
 // A short peplum, close over the skirt's waist (the reference has almost
 // none): its top laps the bodice at z 314, its rim stands clear of the skirt.
@@ -96,26 +99,27 @@ loftZ('Peplum', NAVY, [
 // ten pleats that deepen towards the hem. Its waist starts 6 mm up inside the
 // bodice's wall (1 mm in from the outer surface), so it laps it.
 const [wx, wy] = bodiceAt(306);
-const SKIRT = [[300, 56, 0], [270, 66, 0.03], [230, 84, 0.06], [180, 96, 0.09], [130, 124, 0.11], [100, 132, 0.12]];
+const SKIRT = [[300, 56, 0], [270, 66, 0.03], [230, 84, 0.06], [180, 96, 0.09], [130, 124, 0.11], [100, 132, 0.12]]
+  .map(([z, rx, amp]) => [z, z === 300 ? rx : rx * P.skirt * (z === 180 || z === 130 ? P.flare : 1), amp * P.pleat]);
 loftZ('Overskirt', BLUE, [[306, ring(NS, wx - 1, wy - 1)],
   ...SKIRT.map(([z, rx, amp]) => [z, ring(NS, rx, z === 300 ? 43 : rx - 12, { amp })])]);
 // The hem bands follow the skirt's line (above z 100) and curl in below it.
-const hr = (z) => (z >= 100 ? 132 - (z - 100) * (8 / 30) : 132 - (100 - z) * 0.6);
+const hr = (z) => P.skirt * (z >= 100 ? 132 - (z - 100) * (8 / 30) : 132 - (100 - z) * 0.6);
 const HEM = [[100, NAVY], [89, CREAM], [84, ORANGE], [80, NAVY], [70]];
 for (let i = 0; i < HEM.length - 1; i++) {
   const [z0, col] = HEM[i], [z1] = HEM[i + 1];
   // Each band starts 3 mm up inside the one above it (1 mm in), so they lap.
   loftZ(`Hem${i + 1}`, col, [
-    [z0 + 3, ring(NS, hr(z0 + 3) - 1, hr(z0 + 3) - 13, { amp: 0.12 })],
-    [z0, ring(NS, hr(z0), hr(z0) - 12, { amp: 0.12 })],
-    [z1, ring(NS, hr(z1), hr(z1) - 12, { amp: 0.12 })],
+    [z0 + 3, ring(NS, hr(z0 + 3) - 1, hr(z0 + 3) - 13, { amp: 0.12 * P.pleat })],
+    [z0, ring(NS, hr(z0), hr(z0) - 12, { amp: 0.12 * P.pleat })],
+    [z1, ring(NS, hr(z1), hr(z1) - 12, { amp: 0.12 * P.pleat })],
   ]);
   parts.at(-1).band = [z0, z1]; // its stripe, without the lap
 }
 // The petticoat is sewn inside the last hem band (its top ring is the band's
 // shape scaled 0.99, inside the band's wall) and hangs to a zigzag ruffle.
 loftZ('Petticoat', CREAM, [
-  [76, ring(NS, 0.99 * hr(76), 0.99 * (hr(76) - 12), { amp: 0.12 })],
+  [76, ring(NS, 0.99 * hr(76), 0.99 * (hr(76) - 12), { amp: 0.12 * P.pleat })],
   [44, ring(NS, 90, 80, { amp: 0.2, phase: Math.PI / NS })],
 ]);
 // Puffed sleeves hanging from the shoulders, as in the reference: each is
@@ -134,8 +138,8 @@ function loftAxis(name, color, p0, p1, rows, n = 12) {
 const unit = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 for (const s of [1, -1]) {
   const side = s > 0 ? 'R' : 'L';
-  const p0 = [s * 58, 0, 400], p1 = [s * 128, 0, 322];
-  loftAxis(`Sleeve${side}`, CREAM, p0, p1, [[0, 22], [0.12, 40], [0.45, 50], [0.78, 38], [1, 26]]);
+  const p0 = [s * P.shoulderX, 0, 400], p1 = [s * P.sleeveX, 0, P.sleeveZ];
+  loftAxis(`Sleeve${side}`, CREAM, p0, p1, [[0, 22], [0.12, 40 * P.puff * P.cap], [0.45, 50 * P.puff], [0.78, 38 * P.puff], [1, 26]]);
   loftAxis(`Cuff${side}`, LIGHT_BLUE, p0, p1, [[0.96, 27.5], [1.04, 31, 0.1], [1.12, 35, 0.18]]);
 }
 // Four buttons, each starting 1.5 mm inside the bodice's wall.

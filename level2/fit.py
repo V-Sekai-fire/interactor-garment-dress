@@ -56,8 +56,12 @@ def trial(params):
     worst = np.sort(iou)[: max(1, len(iou) // 10)].mean()
     return {"mean": float(iou.mean()), "worst10": float(worst), "score": float(iou.mean() + worst)}, []
 
-STEPS = {"puff": 0.1, "cap": 0.1, "sleeveX": 6, "sleeveZ": 8, "shoulderX": 3, "pleat": 0.25, "collar": 0.06, "skirt": 0.04, "flare": 0.05}
-best = {"puff": 1, "cap": 1, "sleeveX": 128, "sleeveZ": 322, "shoulderX": 58, "pleat": 1, "collar": 1, "skirt": 1, "flare": 1}
+# Start from the best of the global search (fit.json's first run); then every ring's width on its own.
+STEPS = {"puff": 0.1, "cap": 0.1, "sleeveX": 6, "sleeveZ": 8, "shoulderX": 3, "pleat": 0.25, "collar": 0.06,
+         "skirt": 0.04, "flare": 0.05, "bodY": 0.05, "skY": 0.05,
+         **{f"{n}.{i}": 0.06 for n in ("bod", "sk", "sl") for i in range(5)}}
+best = {"puff": 1, "cap": 1.05, "sleeveX": 120.5, "sleeveZ": 322, "shoulderX": 55, "pleat": 1.0625, "collar": 1.18,
+        "skirt": 1, "flare": 1, "bodY": 1, "skY": 1, **{f"{n}.{i}": 1 for n in ("bod", "sk", "sl") for i in range(5)}}
 log = []
 r, _ = trial(best); best_r = r
 print("start", best, r, flush=True); log.append({"params": dict(best), **r})

@@ -64,14 +64,21 @@ function loftX(name, color, rows, y0, z0, { n = 12, body = false } = {}) {
 
 const NAVY = '#1f2b5c', BLUE = '#2f6fbe', CREAM = '#dccbb8', ORANGE = '#e0784a', LIGHT_BLUE = '#5b93d6';
 // Shape parameters the orbit fit (../level2/fit.mjs) adjusts; DRESS_PARAMS (JSON) overrides any of them.
-const P = { puff: 1, sleeveX: 128, sleeveZ: 322, pleat: 1, collar: 1, skirt: 1, flare: 1, shoulderX: 58, cap: 1, ...JSON.parse(process.env.DRESS_PARAMS ?? '{}') };
+const P = { puff: 1, sleeveX: 128, sleeveZ: 322, pleat: 1, collar: 1, skirt: 1, flare: 1, shoulderX: 58, cap: 1,
+  bod: [1, 1, 1, 1, 1], bodY: 1, sk: [1, 1, 1, 1, 1], skY: 1, sl: [1, 1, 1, 1, 1] };
+// DRESS_PARAMS keys: a name, or name.i for one entry of a per-ring list (bod.2 is the third bodice ring).
+for (const [k, v] of Object.entries(JSON.parse(process.env.DRESS_PARAMS ?? '{}'))) {
+  const [name, i] = k.split('.');
+  if (i === undefined) P[name] = v; else P[name][+i] = v;
+}
 export const PARAMS = P;
 const N = 16;  // rings of the bodice, collar and peplum
 const NS = 20; // rings of the skirt: ten pleats, as the reference's top view shows
 
 // Every part overlaps the cloth wall of the part it hangs from, or it is not
 // welded to the garment and would fall off (the cloth is 2.5 mm thick).
-const BODICE = [[300, 55, 42], [340, 59, 45], [385, 66, 52], [420, 61, 47], [440, 55, 42]];
+const BODICE = [[300, 55, 42], [340, 59, 45], [385, 66, 52], [420, 61, 47], [440, 55, 42]]
+  .map(([z, rx, ry], i) => [z, rx * P.bod[i], ry * P.bod[i] * P.bodY]);
 loftZ('Bodice', NAVY, BODICE.map(([z, rx, ry]) => [z, ring(N, rx, ry)]));
 // The bodice's outer surface at height z: its rings are ruled, so linear.
 const bodiceAt = (z) => {
@@ -100,11 +107,11 @@ loftZ('Peplum', NAVY, [
 // bodice's wall (1 mm in from the outer surface), so it laps it.
 const [wx, wy] = bodiceAt(306);
 const SKIRT = [[300, 56, 0], [270, 66, 0.03], [230, 84, 0.06], [180, 96, 0.09], [130, 124, 0.11], [100, 132, 0.12]]
-  .map(([z, rx, amp]) => [z, z === 300 ? rx : rx * P.skirt * (z === 180 || z === 130 ? P.flare : 1), amp * P.pleat]);
+  .map(([z, rx, amp], i) => [z, z === 300 ? rx : rx * P.skirt * P.sk[i - 1] * (z === 180 || z === 130 ? P.flare : 1), amp * P.pleat]);
 loftZ('Overskirt', BLUE, [[306, ring(NS, wx - 1, wy - 1)],
-  ...SKIRT.map(([z, rx, amp]) => [z, ring(NS, rx, z === 300 ? 43 : rx - 12, { amp })])]);
+  ...SKIRT.map(([z, rx, amp]) => [z, ring(NS, rx, z === 300 ? 43 : (rx - 12) * P.skY, { amp })])]);
 // The hem bands follow the skirt's line (above z 100) and curl in below it.
-const hr = (z) => P.skirt * (z >= 100 ? 132 - (z - 100) * (8 / 30) : 132 - (100 - z) * 0.6);
+const hr = (z) => P.skirt * P.sk[4] * (z >= 100 ? 132 - (z - 100) * (8 / 30) : 132 - (100 - z) * 0.6);
 const HEM = [[100, NAVY], [89, CREAM], [84, ORANGE], [80, NAVY], [70]];
 for (let i = 0; i < HEM.length - 1; i++) {
   const [z0, col] = HEM[i], [z1] = HEM[i + 1];
@@ -139,7 +146,7 @@ const unit = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 for (const s of [1, -1]) {
   const side = s > 0 ? 'R' : 'L';
   const p0 = [s * P.shoulderX, 0, 400], p1 = [s * P.sleeveX, 0, P.sleeveZ];
-  loftAxis(`Sleeve${side}`, CREAM, p0, p1, [[0, 22], [0.12, 40 * P.puff * P.cap], [0.45, 50 * P.puff], [0.78, 38 * P.puff], [1, 26]]);
+  loftAxis(`Sleeve${side}`, CREAM, p0, p1, [[0, 22 * P.sl[0]], [0.12, 40 * P.puff * P.cap * P.sl[1]], [0.45, 50 * P.puff * P.sl[2]], [0.78, 38 * P.puff * P.sl[3]], [1, 26 * P.sl[4]]]);
   loftAxis(`Cuff${side}`, LIGHT_BLUE, p0, p1, [[0.96, 27.5], [1.04, 31, 0.1], [1.12, 35, 0.18]]);
 }
 // Four buttons, each starting 1.5 mm inside the bodice's wall.

@@ -1,11 +1,11 @@
 #usda 1.0
 (
-    defaultPrim = "Untitled"
+    defaultPrim = "dress"
     metersPerUnit = 1
     upAxis = "Z"
 )
 
-def Xform "Untitled" (
+def Xform "dress" (
     kind = "component"
 )
 {

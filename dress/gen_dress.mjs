@@ -2,7 +2,8 @@
 // Units mm, Z up, the front faces -Y. Sections are closed polylines on
 // offset planes (low-poly rings, as the reference's quad rows).
 // Run: node gen_dress.mjs > dress.json
-//      solidcraft-cli run dress.json --out dress.obj --chord 1000
+//      solidcraft-cli run dress.json --save dress.sc --out dress.obj --chord 1000
+//      solidcraft-cli run --in dress.sc --out dress.usda --chord 1000
 const cmds = [];
 const c = (command, params) => cmds.push({ command, params });
 let sk = 0;

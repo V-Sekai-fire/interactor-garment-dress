@@ -8,3 +8,12 @@ config/name="spike-6011-dress"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+
+[autoload]
+
+McpRuntime="*res://addons/vsekai_godot_mcp/mcp_runtime.gd"
+
+[vsekai_godot_mcp]
+
+server_name="spike-6011-dress-viewer"
+instructions="The warm spike 6011 dress viewer. The SceneTree script is viewer.gd: get_tree() is it, so run_script can call get_tree().set_mode(i), toggle planted/posed/below/turn, or read get_tree().parts. It rebuilds by itself when ../dress/dress.json changes."

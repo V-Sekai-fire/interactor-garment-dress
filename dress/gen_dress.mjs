@@ -72,10 +72,18 @@ function loftX(name, color, rows, y0, z0) {
 const NAVY = '#1f2b5c', BLUE = '#2f6fbe', CREAM = '#f1e2d3', ORANGE = '#e0784a', LIGHT_BLUE = '#5b93d6';
 const N = 16;
 
-loftZ('Bodice', NAVY, [
-  [300, ring(N, 55, 42)], [340, ring(N, 59, 45)], [385, ring(N, 66, 52)],
-  [420, ring(N, 61, 47)], [440, ring(N, 55, 42)],
-]);
+// Every part must overlap the wall of a part it hangs from, or it is not welded
+// to the garment and falls off: the cloth is a shell 2.5 mm thick (../godot).
+const BODICE = [[300, 55, 42], [340, 59, 45], [385, 66, 52], [420, 61, 47], [440, 55, 42]];
+loftZ('Bodice', NAVY, BODICE.map(([z, rx, ry]) => [z, ring(N, rx, ry)]));
+// The bodice's front (x = 0, -Y) at height z: its rings are ruled, so linear.
+const bodiceFront = (z) => {
+  for (let i = 0; i + 1 < BODICE.length; i++) {
+    const [z0, , a] = BODICE[i], [z1, , b] = BODICE[i + 1];
+    if (z >= z0 && z <= z1) return a + (b - a) * (z - z0) / (z1 - z0);
+  }
+  throw new Error(`no bodice at z ${z}`);
+};
 loftZ('Peplum', NAVY, [
   [308, ring(N, 58, 45)], [262, ring(N, 88, 74, { front: 18 })],
 ]);
@@ -85,18 +93,19 @@ loftZ('Overskirt', BLUE, [
 ]);
 // Hem bands continue the overskirt's pleats.
 const hem = [[95, NAVY], [84, CREAM], [79, ORANGE], [75, NAVY], [64]];
+const r = (z) => 190 + (95 - z) * 0.45;
 for (let i = 0; i < hem.length - 1; i++) {
   const [z0, col] = hem[i], [z1] = hem[i + 1];
-  const r = (z) => 190 + (95 - z) * 0.45;
   loftZ(`Hem${i + 1}`, col, [
     [z0, ring(N, r(z0), r(z0) - 14, { amp: 0.08 })],
     [z1, ring(N, r(z1), r(z1) - 14, { amp: 0.08 })],
   ]);
 }
-// The petticoat starts tucked inside the last hem band (its pleat troughs
-// reach in to about 188 mm there), so only its zigzag shows below the hem.
+// The petticoat is sewn into the last hem band: its top ring is the band's
+// own pleat shape at z 70 scaled 0.99 (about 2 mm in, inside the band's
+// 2.5 mm wall), so the two overlap and weld; only its zigzag shows below.
 loftZ('Petticoat', CREAM, [
-  [64, ring(N, 176, 162, { phase: Math.PI / N })],
+  [70, ring(N, 0.99 * r(70), 0.99 * (r(70) - 14), { amp: 0.08 })],
   [48, ring(N, 214, 200, { amp: 0.1, phase: Math.PI / N })],
 ]);
 for (const s of [1, -1]) {
@@ -105,12 +114,14 @@ for (const s of [1, -1]) {
   loftX(`Cuff${side}`, BLUE, [[s * 117, 28], [s * 127, 28]], 0, 418);
 }
 for (let i = 0; i < 4; i++) {
+  // Sewn on: the button starts 1.5 mm inside the bodice's 2.5 mm wall and
+  // stands 4 mm proud of it.
   const z = 316 + i * 18;
-  c('solid.cylinder', { diameter: 7, height: 4, base: [0, -47 - (z - 300) * 0.1, z], axis: [0, -1, 0],
+  const yb = +(-(bodiceFront(z) - 1.5)).toFixed(2);
+  c('solid.cylinder', { diameter: 7, height: 5.5, base: [0, yb, z], axis: [0, -1, 0],
     operation: 'new', body_name: `Button${i + 1}`, name: `Button${i + 1}` });
-  const yb = -47 - (z - 300) * 0.1;
   parts.push({ name: `Button${i + 1}`, color: ORANGE, body: true,
-    rings: [yb, yb - 4].map((y) => ring(12, 3.5, 3.5).map(([a, b]) => [a, y, +(b + z).toFixed(2)])) });
+    rings: [yb, yb - 5.5].map((y) => ring(12, 3.5, 3.5).map(([a, b]) => [a, y, +(b + z).toFixed(2)])) });
   grow(`Button${i + 1}`, 'z', z - 3.5, z + 3.5);
 }
 

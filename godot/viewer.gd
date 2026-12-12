@@ -29,6 +29,8 @@ var big: Label
 var lines: Array[Label] = []
 var attr_rows := {}
 var parts_label: Label
+var open_label: Label
+var below := false
 var status: Label
 var mode_buttons: Array[Button] = []
 var planted_button: Button
@@ -133,7 +135,7 @@ func side_panel() -> Control:
 	var col := VBoxContainer.new()
 	col.custom_minimum_size.x = Look.T.WINDOW_COLUMN
 	col.add_theme_constant_override("separation", Look.GAP)
-	var union := Look.card(col, "Union", "Sixteen closed parts, one CSGCombiner3D.")
+	var union := Look.card(col, "Union", "Sixteen shells and buttons, one CSGCombiner3D.")
 	big = Look.big(union, "triangles")
 	for i in 2:
 		var l := Label.new()
@@ -141,7 +143,7 @@ func side_panel() -> Control:
 		Look.fixed(l, 1)
 		union.add_child(l)
 		lines.append(l)
-	var kept := Look.card(col, "Kept through the boolean", "Per-vertex counts on the union.")
+	var kept := Look.card(col, "Kept through the boolean")
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 12)
@@ -162,6 +164,9 @@ func side_panel() -> Control:
 	Look.muted(parts_label)
 	Look.fixed(parts_label, 1)
 	kept.add_child(parts_label)
+	open_label = Label.new()
+	Look.fixed(open_label, 1)
+	kept.add_child(open_label)
 	var show := Look.card(col, "Show")
 	var modes := GridContainer.new()
 	modes.columns = 2
@@ -179,6 +184,7 @@ func side_panel() -> Control:
 	planted_button = toggle(toggles, "UV off", func(on): shader_mat.set_shader_parameter("planted", on))
 	pose_button = toggle(toggles, "Arms down", func(on): posed = on; pose())
 	turn_button = toggle(toggles, "Turn", func(on): turn = on)
+	toggle(toggles, "Below", func(on): below = on; place_camera())
 	turn_button.button_pressed = true
 	set_mode(0)
 	return col
@@ -219,7 +225,7 @@ func view_input(e: InputEvent) -> void:
 		place_camera()
 
 func place_camera() -> void:
-	cam_pivot.rotation = Vector3(pitch, yaw, 0)
+	cam_pivot.rotation = Vector3(deg_to_rad(80) if below else pitch, yaw, 0)
 	cam.position = Vector3(0, 0, dist)
 
 func _process(delta: float) -> bool:
@@ -259,6 +265,19 @@ func watch() -> void:
 		attr_rows[a][1].text = "kept" if n > 0 else "lost"
 		attr_rows[a][1].add_theme_color_override("font_color", Look.c("good") if n > 0 else Look.c("bad"))
 	parts_label.text = "Parts found by UV2 %d of %d · bones weighted %d of %d" % [rep.parts.size(), parts.size(), rep.bones.size(), Build.BONES.size()]
+	var open: Dictionary = rep.get("open", {})
+	var shut: Array = open.keys().filter(func(k): return open[k] > 0)
+	var welded: bool = rep.pieces.size() == 1
+	var loose := []
+	for piece in rep.pieces.slice(1):
+		loose.append_array(piece.parts)
+	if not shut.is_empty():
+		open_label.text = "Closed: %s cross the cloth" % ", ".join(shut)
+	elif not welded:
+		open_label.text = "Not welded, %d pieces: %s would fall off" % [rep.pieces.size(), ", ".join(loose)]
+	else:
+		open_label.text = "Wearable: one welded piece, body and arms open"
+	open_label.add_theme_color_override("font_color", Look.c("good") if shut.is_empty() and welded else Look.c("bad"))
 	status.remove_theme_color_override("font_color")
 	status.text = "Watching dress/dress.json, a save rebuilds · dress.glb %s · drag to orbit, wheel to zoom" % ("written" if err == OK else "not written: " + error_string(err))
 	if shot != "":
@@ -267,6 +286,7 @@ func watch() -> void:
 func take_shot() -> void:
 	turn = false
 	yaw = 0.5
+	below = OS.get_cmdline_user_args().has("--below")
 	place_camera()
 	for i in 30:
 		await process_frame

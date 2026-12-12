@@ -135,8 +135,9 @@ release, built in 29 min 35 s), with the files in `dress/`:
 2. `solidcraft-cli run dress.json --save dress.sc --out dress.obj
    --chord 1000 --param-check strict` runs in about 1 s with no parameter
    problems, then `solidcraft-cli run --in dress.sc --out dress.usda
-   --chord 1000` exports the saved design. Its only warnings are thin triangles on the hem
-   bands' pleat points. It writes the design twice, both committed:
+   --chord 1000` exports the saved design. Their only warnings are thin
+   triangles on the hem bands' pleat points. The design is written twice,
+   both committed:
    - `dress.sc`, SolidCraft's own format (a `solidcraft-container/1` ZIP:
      the parametric document with its 62 steps, and a saved model), to edit
      the dress in SolidCraft again. Two runs differ only in the step timings

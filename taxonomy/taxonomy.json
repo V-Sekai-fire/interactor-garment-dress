@@ -233,11 +233,7 @@
     "waist_line",
     "hips_line"
    ],
-   "gaps": [
-    "leg_circ",
-    "waist_line",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "bag",
     "boots",
@@ -297,9 +293,6 @@
    ],
    "gaps": [
     "bust_line",
-    "hips_line",
-    "leg_circ",
-    "waist_line",
     "waist_over_bust_line"
    ],
    "worn_with": [
@@ -338,10 +331,7 @@
     "hips_line",
     "height"
    ],
-   "gaps": [
-    "leg_circ",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "bag",
     "skirt",
@@ -370,10 +360,7 @@
     "hips_line",
     "height"
    ],
-   "gaps": [
-    "leg_circ",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "bag",
     "sandals",
@@ -400,10 +387,7 @@
     "hips_line",
     "height"
    ],
-   "gaps": [
-    "leg_circ",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "bag",
     "socks",
@@ -431,10 +415,7 @@
     "hips_line",
     "height"
    ],
-   "gaps": [
-    "leg_circ",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "heels",
     "dress",
@@ -512,10 +493,7 @@
     "hips_line",
     "height"
    ],
-   "gaps": [
-    "leg_circ",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "boots",
     "bag",
@@ -613,11 +591,7 @@
     "waist_line",
     "hips_line"
    ],
-   "gaps": [
-    "leg_circ",
-    "waist_line",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "bag",
     "boots",
@@ -689,10 +663,7 @@
     "hips_line",
     "height"
    ],
-   "gaps": [
-    "leg_circ",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "stockings",
     "dress",
@@ -726,11 +697,7 @@
     "waist_line",
     "hips_line"
    ],
-   "gaps": [
-    "leg_circ",
-    "waist_line",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "socks",
     "camisole",
@@ -856,9 +823,6 @@
    ],
    "gaps": [
     "bust_line",
-    "hips_line",
-    "leg_circ",
-    "waist_line",
     "waist_over_bust_line"
    ],
    "worn_with": [
@@ -927,11 +891,7 @@
     "waist_line",
     "hips_line"
    ],
-   "gaps": [
-    "leg_circ",
-    "waist_line",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "bra",
     "stockings",
@@ -951,10 +911,7 @@
     "hips_line",
     "height"
    ],
-   "gaps": [
-    "leg_circ",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "bag",
     "skirt",
@@ -1048,10 +1005,7 @@
     "hips_line",
     "height"
    ],
-   "gaps": [
-    "leg_circ",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "bag",
     "pants",
@@ -1079,9 +1033,7 @@
     "waist",
     "waist_line"
    ],
-   "gaps": [
-    "waist_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "stockings",
     "bra",
@@ -1142,11 +1094,7 @@
     "waist_line",
     "hips_line"
    ],
-   "gaps": [
-    "leg_circ",
-    "waist_line",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "bag",
     "boots",
@@ -1233,10 +1181,7 @@
     "hips_line",
     "height"
    ],
-   "gaps": [
-    "leg_circ",
-    "hips_line"
-   ],
+   "gaps": [],
    "worn_with": [
     "bag",
     "dress",
@@ -1255,9 +1200,7 @@
     "wrist",
     "arm_length"
    ],
-   "gaps": [
-    "wrist"
-   ],
+   "gaps": [],
    "worn_with": [
     "dress",
     "heels",
@@ -1379,9 +1322,6 @@
    ],
    "gaps": [
     "bust_line",
-    "hips_line",
-    "leg_circ",
-    "waist_line",
     "waist_over_bust_line"
    ],
    "worn_with": [
@@ -1428,9 +1368,6 @@
    ],
    "gaps": [
     "bust_line",
-    "hips_line",
-    "leg_circ",
-    "waist_line",
     "waist_over_bust_line"
    ],
    "worn_with": [
@@ -1608,9 +1545,6 @@
    ],
    "gaps": [
     "bust_line",
-    "hips_line",
-    "leg_circ",
-    "waist_line",
     "waist_over_bust_line"
    ],
    "worn_with": [
@@ -1699,8 +1633,8 @@
   "bust": true,
   "underbust": true,
   "hips": true,
-  "leg_circ": false,
-  "wrist": false,
+  "leg_circ": true,
+  "wrist": true,
   "arm_length": true,
   "shoulder_w": true,
   "neck_w": true,
@@ -1710,8 +1644,8 @@
   "head_l": true,
   "armscye_depth": true,
   "bust_line": false,
-  "waist_line": false,
-  "hips_line": false,
+  "waist_line": true,
+  "hips_line": true,
   "vert_bust_line": true,
   "waist_over_bust_line": false,
   "bust_points": true,

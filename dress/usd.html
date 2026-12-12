@@ -37,6 +37,7 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
+const planted = new URLSearchParams(location.search).get('uv') === 'mid';
 const root = await new USDLoader().loadAsync('./dress.usda');
 root.rotation.x = -Math.PI / 2; // the stage is Z up; three.js is Y up (the front, -Y, comes to +Z)
 const seen = [];
@@ -46,7 +47,10 @@ root.traverse((m) => {
   // drawn with MToon set up as the colour checker passed it.
   const map = m.material.map;
   if (map) { map.colorSpace = THREE.SRGBColorSpace; map.magFilter = map.minFilter = THREE.NearestFilter; map.generateMipmaps = false; map.needsUpdate = true; }
-  seen.push(`${m.parent.name}:${map ? 'map' : '-'}:${m.geometry.attributes.uv ? 'uv' : '-'}`);
+  const uv = m.geometry.attributes.uv;
+  // ?uv=mid, the planted lane: every vertex of a part at its column's middle row.
+  if (uv && planted) { for (let i = 0; i < uv.count; i++) uv.setY(i, 0.5); uv.needsUpdate = true; }
+  seen.push(`${m.parent.name}:${map ? 'map' : '-'}:${uv ? 'uv' : '-'}`);
   m.material = new MToonMaterial({ map, shadeMultiplyTexture: map, color: new THREE.Color(1, 1, 1), shadeColorFactor: SHADE, side: THREE.DoubleSide });
 });
 scene.add(root);

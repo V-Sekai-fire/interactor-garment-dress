@@ -161,7 +161,12 @@ release, built in 29 min 35 s), with the files in `dress/`:
    `usd.html` draws `dress.usda` the same way through three.js's
    `USDLoader`, from the stage's own UVs and material; it looks the same.
    Serve this spike's folder (`python3 -m http.server`) and open
-   `dress/usd.html`.
+   `dress/usd.html`. `dress/usd.html?uv=mid` is the planted lane: every
+   vertex of a part at its column's middle row. With the stage's UVs, the
+   hem region shows navy, orange and cream stripes (12,744, 4,643 and 7,377
+   pixels); with `uv=mid` it shows no navy or orange at all (the hem is
+   plain skirt blue, and the 8,795 cream pixels are the petticoat), so the
+   stripes come from the UVs reading the texture.
 
 | Front | From behind, three quarters |
 | --- | --- |

@@ -134,31 +134,34 @@ release, built in 29 min 35 s), with the files in `dress/`:
    body a part) and the part list with each part's colour.
 2. `solidcraft-cli run dress.json --save dress.sc --out dress.obj
    --chord 1000 --param-check strict` runs in about 1 s with no parameter
-   problems, then `solidcraft-cli run --in dress.sc --out dress.usda
+   problems, then `solidcraft-cli run --in dress.sc --out solidcraft.usda
    --chord 1000` exports the saved design. Their only warnings are thin
-   triangles on the hem bands' pleat points. The design is written twice,
-   both committed:
-   - `dress.sc`, SolidCraft's own format (a `solidcraft-container/1` ZIP:
-     the parametric document with its 62 steps, and a saved model), to edit
-     the dress in SolidCraft again. Two runs differ only in the step timings
-     its saved model records.
-   - `dress.usda`, the intermediate: OpenUSD as text, Z up, metres, one
-     `Xform` a part named as in SolidCraft, each with a plain `Mesh` and
-     SolidCraft's exact `BrepArray`. Pixar's `usd-core` reads its 16 meshes
-     (1,168 triangles: SolidCraft meshes the USD itself, not at `--chord`).
-     Two runs write the same bytes. Its root prim (`defaultPrim`) is named
-     after the design, and a design is named when it is saved: exported
-     straight from the script it is `Untitled`, from `dress.sc` it is
-     `dress`.
-
+   triangles on the hem bands' pleat points. `dress.sc` is SolidCraft's own
+   format (a `solidcraft-container/1` ZIP: the parametric document with its
+   62 steps, and a saved model), to edit the dress in SolidCraft again. Two
+   runs differ only in the step timings its saved model records.
    `solidcraft-cli eval` gives the same 16 bodies by name, 316 faces and
-   390,008 mm² of area for `dress.json` and `dress.sc`. `dress.obj`, the
-   mesh `bake.py` reads, is not committed.
-3. `python3 bake.py` applies the UV rule, draws the 64 x 64 texture
-   (`dress.png`) and writes `dress.gltf`: 16 parts, 1,396 triangles (the
-   reference has 3,572 faces), one material, nearest filtering.
+   390,008 mm² of area for `dress.json` and `dress.sc`.
+3. `uvx --with usd-core python bake.py` applies the UV rule, draws the
+   64 x 64 texture (`dress.png`) and writes two files:
+   - `dress.gltf`: 16 parts, 1,396 triangles (the reference has 3,572
+     faces), one material, nearest filtering.
+   - `dress.usda`, the intermediate: SolidCraft's OpenUSD stage as text
+     (Z up, metres, root prim `dress`, one `Xform` a part named as in
+     SolidCraft, each a `Mesh` and SolidCraft's exact `BrepArray`) with the
+     UV rule added as `primvars:st` on every mesh and one `UsdPreviewSurface`
+     material reading `dress.png` bound to every part. Pixar's `usd-core`
+     finds 16 meshes (1,168 triangles: SolidCraft meshes the USD itself),
+     each bound to the material with a UV a vertex.
+
+   Two bakes write the same bytes. `dress.obj` and `solidcraft.usda`, the
+   inputs `bake.py` reads, are not committed.
 4. `uvx --with selenium python snap.py out.png [yaw]` draws `dress.gltf` with
    three-vrm's MToon as the chart passed it (`index.html`, `view.js`).
+   `usd.html` draws `dress.usda` the same way through three.js's
+   `USDLoader`, from the stage's own UVs and material; it looks the same.
+   Serve this spike's folder (`python3 -m http.server`) and open
+   `dress/usd.html`.
 
 | Front | From behind, three quarters |
 | --- | --- |

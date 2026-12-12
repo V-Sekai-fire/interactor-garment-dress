@@ -9,7 +9,12 @@ are the hem stripes, so the bands come from the texture, not from materials.
 The 64 x 64 texture is ours, drawn here. Flat faces: no normals are written,
 so a glTF viewer draws flat normals. Units mm -> m, Z up -> Y up, front -Y -> +Z.
 
-Run: python3 bake.py   (standard library only; writes dress.gltf and dress.png)
+The same rule, as a function of position, gives the OpenUSD stage its UVs: it
+reads SolidCraft's export (solidcraft.usda, not committed) and writes dress.usda
+with primvars:st on every mesh and one UsdPreviewSurface material reading
+dress.png, bound to every part. SolidCraft's exact B-reps stay in it.
+
+Run: uvx --with usd-core python bake.py   (writes dress.png, dress.gltf, dress.usda)
 """
 import base64, json, struct, zlib
 
@@ -142,3 +147,52 @@ gltf = dict(
 json.dump(gltf, open('dress.gltf', 'w'), separators=(',', ':'))
 tris = sum(len(faces[p]) for p in names)
 print(f'dress.gltf: {len(names)} parts, {tris} triangles, texture {SIZE} x {SIZE}')
+
+
+# OpenUSD: the same rule on SolidCraft's stage (metres, Z up: the rule works in mm).
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, Vt
+
+stage = Usd.Stage.Open('solidcraft.usda')
+root = stage.GetDefaultPrim().GetPath()
+look = UsdShade.Material.Define(stage, root.AppendPath('Looks/Dress'))
+surface = UsdShade.Shader.Define(stage, look.GetPath().AppendChild('Surface'))
+surface.CreateIdAttr('UsdPreviewSurface')
+surface.CreateInput('metallic', Sdf.ValueTypeNames.Float).Set(0.0)
+surface.CreateInput('roughness', Sdf.ValueTypeNames.Float).Set(1.0)
+reader = UsdShade.Shader.Define(stage, look.GetPath().AppendChild('St'))
+reader.CreateIdAttr('UsdPrimvarReader_float2')
+reader.CreateInput('varname', Sdf.ValueTypeNames.String).Set('st')
+texture = UsdShade.Shader.Define(stage, look.GetPath().AppendChild('Texture'))
+texture.CreateIdAttr('UsdUVTexture')
+texture.CreateInput('file', Sdf.ValueTypeNames.Asset).Set('./dress.png')
+texture.CreateInput('sourceColorSpace', Sdf.ValueTypeNames.Token).Set('sRGB')
+texture.CreateInput('wrapS', Sdf.ValueTypeNames.Token).Set('clamp')
+texture.CreateInput('wrapT', Sdf.ValueTypeNames.Token).Set('clamp')
+texture.CreateInput('st', Sdf.ValueTypeNames.Float2).ConnectToSource(reader.ConnectableAPI(), 'result')
+texture.CreateOutput('rgb', Sdf.ValueTypeNames.Float3)
+surface.CreateInput('diffuseColor', Sdf.ValueTypeNames.Color3f).ConnectToSource(texture.ConnectableAPI(), 'rgb')
+look.CreateSurfaceOutput().ConnectToSource(surface.ConnectableAPI(), 'surface')
+
+usd_parts, usd_tris = 0, 0
+for prim in stage.Traverse():
+    if prim.GetTypeName() != 'Mesh':
+        continue
+    p = prim.GetParent().GetName()
+    assert p in group_of, f'{prim.GetPath()}: no part {p}'
+    g = group_of[p]
+    u = (GROUPS[g]['col'] + 0.5) * COL / SIZE
+    mesh = UsdGeom.Mesh(prim)
+    pts = [tuple(c * 1000 for c in q) for q in mesh.GetPointsAttr().Get()]
+    # UsdUVTexture's t runs up the image; the glTF's v runs down it.
+    st = [(u, 1 - min(max(v_of(g, q), 0.5 / SIZE), 1 - 0.5 / SIZE)) for q in pts]
+    if p in HEM_STRIPES:
+        tt = [t for _, t in st]
+        st = [(u, (min(tt) + max(tt)) / 2) for _ in st]
+    pv = UsdGeom.PrimvarsAPI(prim).CreatePrimvar('st', Sdf.ValueTypeNames.TexCoord2fArray, UsdGeom.Tokens.vertex)
+    pv.Set(Vt.Vec2fArray([Gf.Vec2f(*q) for q in st]))
+    UsdShade.MaterialBindingAPI.Apply(prim).Bind(look)
+    usd_parts += 1
+    usd_tris += sum(n - 2 for n in mesh.GetFaceVertexCountsAttr().Get())
+assert usd_parts == len(names), f'{usd_parts} USD meshes for {len(names)} parts'
+stage.GetRootLayer().Export('dress.usda')
+print(f'dress.usda: {usd_parts} parts, {usd_tris} triangles, UVs and one material')

@@ -3,7 +3,8 @@
 // offset planes (low-poly rings, as the reference's quad rows).
 // Run: node gen_dress.mjs > dress.json
 //      solidcraft-cli run dress.json --save dress.sc --out dress.obj --chord 1000
-//      solidcraft-cli run --in dress.sc --out dress.usda --chord 1000
+//      solidcraft-cli run --in dress.sc --out solidcraft.usda --chord 1000
+//      uvx --with usd-core python bake.py
 const cmds = [];
 const c = (command, params) => cmds.push({ command, params });
 let sk = 0;

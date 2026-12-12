@@ -170,15 +170,23 @@ What the screencast of the reference showed, and what the dress does now:
   sleeves with ruffled cuffs, a flared pointed peplum, ten deep pleats to a
   scalloped hem and a zigzag petticoat.
 
-Gates, each with a planted control (`godot/dress.gd -- --plant-...`):
+Gates, each with a planted control that must fail:
 
 | Gate | Dress | Planted control |
 | --- | --- | --- |
-| Wearable: a line up the body and along each arm crosses no triangle | 0, 0, 0 | `capped` parts: 24, 6, 6 |
-| Sewn: every part shares volume with the part it hangs from (CSG intersection) | 37 to 7,298 mm^3 | `loose` buttons 5 mm off: 0 |
+| Wearable: a line up the body and along each sleeve crosses no triangle | 0, 0, 0 | `capped` parts: 24, 6, 6 |
+| Sewn: each part shares volume with its parent (CSG intersection) | 7 to 4,596 mm^3 | `loose` buttons 5 mm off: 0 |
+| No clashes: no other pair of parts shares volume (CSG intersection) | none | `clash` bow loops into the collar |
 | Welded: the union is one connected piece | 1 | `loose`: 5 |
 | UVs: every vertex's texel is its part's colour | 0 misses | `shift` one column: 11 parts miss |
+| Simplified union within 2.5 mm of the full one, at most 3,572 triangles | 3,498, max 1.78 mm | `uncapped` simplifier: 12.9 mm |
 | Colour checker through the dress's material (`chart.gd`) | lit 0.31, shade 0.19 | textures read as linear: 18.03, 14.94 |
+| UV2 through CSG: the PuzzlePole decodes all round (`puzzle.gd`) | 1,686 corners, 48 of 48 | UV2 dropped: 0 corners |
+| Level 2: each region's dE00 to the thumbnail at most 10 | 3.66 to 6.79 | UV rule off: hem bands 26.2, bow 34.1 |
+| Silhouette: IoU with the thumbnail's, at equal height | 0.884 | the first shape: 0.639 |
+
+The controls are `godot/dress.gd -- --plant-...` (capped, loose, clash,
+shift, uncapped), `level2.gd -- --uv-off` and `puzzle.gd -- --drop-uv2`.
 
 The colour checker is level 1 again, now in Godot: the 24 ColorChecker
 Classic patches drawn with the dress's own toon material
@@ -187,13 +195,38 @@ colour `#C8B4D2` away from the light, no ambient), read back from a real
 window and scored in CIEDE2000 (mean at most 2). The light's energy was found
 on the chart: a scan of 0.1 to 1 by 0.01 has its minimum at 0.32, and 1/pi
 gives lit 0.31 (max 2.89, cyan's gamut clip) and shade 0.19; the record is
-`godot/chart.json`. The viewer uses that light.
+`godot/chart.json`. The viewer and level 2 use that light.
 
-The union keeps every attribute: 6,388 triangles, 19,164 vertices, UV, UV2
-and colour on each, four bone weights a vertex, 22 of 22 parts found again
-by UV2 and 5 of 5 bones weighted. Not met yet: the level 2 budget of 3,572
-triangles, which the thick, double-sided cloth doubles; and level 2 itself
-still needs the reference thumbnail.
+The union is 6,482 triangles; Manifold's cut seams leave fans of thin
+triangles, and meshoptimizer (Godot's `SurfaceTool.generate_lod`, error cap
+0.0025 of the dress's size, about 1.4 mm) brings it to 3,498, measured against
+the full union both ways by `godot/deviation.py` (trimesh). Godot's own first
+LOD level has no cap and moves the sleeves by up to 12.9 mm.
+
+Level 2 (`godot/level2.gd`, records in `level2/`): the dress is drawn with the
+checked material and light, from the front, at the thumbnail's 1920 x 1080,
+then again as part IDs for exact region masks; each region's mean colour is
+compared with the thumbnail inside hand-placed boxes (`level2/regions.json`,
+drawn on `level2/regions.png`). The thumbnail is Sketchfab's public picture of
+the model, fetched for this measurement and not redistributed in the engine.
+The silhouette check (`level2/silhouette.py`) cuts the reference's shape with
+GrabCut. The first shape matched at IoU 0.639: the reference has hanging
+puffed sleeves, a short peplum and a bell skirt, ours had horizontal sleeves,
+a flared peplum and a wide cone. Reshaped from the measured half-widths, it is
+0.884, and the cream was darkened to the reference's (`#DCCBB8`; the sleeves
+were 10.7 before).
+
+![Ours (left) and the reference thumbnail (right)](level2/side-by-side.png)
+
+The PuzzlePole (`godot/make_puzzlepole.py`, calib-targets 0.18; the
+PuzzleBoard pattern, CC0, wrapped seamlessly round a cylinder, 48 squares
+around and 40 along, small texels) is put in UV2 on the body's parts, the
+channel the CSG patch carries; eight views of the simplified union decode
+1,686 corners, each naming its place on the pole, together all 48 positions
+round the body. The first try decoded nothing: around the body the strip ran
+mirrored, and a PuzzleBoard does not decode mirrored.
+
+![The PuzzlePole in UV2, from 45 degrees](level2/puzzle-45.png)
 
 ![The viewer, paper and ink](godot/viewer.png)
 

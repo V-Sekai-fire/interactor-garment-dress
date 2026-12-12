@@ -1,5 +1,8 @@
 # Spike 6011, one shot: build the dress through CSG (dress_build.gd), print what the union kept, write dress.glb.
-# Run: godot --headless --path . --script dress.gd [-- --plant-capped | --plant-loose | --plant-shift]
+# Run: godot --headless --path . --script dress.gd [-- --full | --plant-capped | --plant-loose | --plant-shift | --plant-uncapped | --plant-clash]
+#   then: uvx --with trimesh --with scipy --with rtree python deviation.py (the simplified union against the full one)
+#   --plant-clash pushes the bow loops 6 mm back into the collar: the clash check must fail.
+#   --full skips the simplification; --plant-uncapped simplifies without an error cap, which deviation.py must fail.
 #   --plant-capped builds every part as a capped solid (the first, unwearable design): the body and arm lines must
 #   then cross triangles, and the run exits 1.
 #   --plant-loose moves the buttons 5 mm off the bodice, as the first design had them: the union must then be more
@@ -19,6 +22,12 @@ func run() -> void:
 	if capped:
 		for p in parts:
 			p.body = true
+	if OS.get_cmdline_user_args().has("--plant-clash"):
+		for p in parts:
+			if p.name.begins_with("BowLoop"):
+				for ring in p.rings:
+					for q in ring:
+						q[1] += 6.0 # back into the collar, as the first bow sat
 	if OS.get_cmdline_user_args().has("--plant-loose"):
 		for p in parts:
 			if p.name.begins_with("Button"):
@@ -26,6 +35,14 @@ func run() -> void:
 					for q in ring:
 						q[1] -= 5.0
 	var out: Dictionary = await Build.union(root, parts)
+	var full: ArrayMesh = out.mesh
+	if full != null and not OS.get_cmdline_user_args().has("--full"):
+		out.mesh = Build.simplify(full, OS.get_cmdline_user_args().has("--plant-uncapped"))
+		Build.write_obj(full, Build.dir() + "union-full.obj")
+		Build.write_obj(out.mesh, Build.dir() + "union-simplified.obj")
+		out.report = Build.report(out.mesh, parts)
+		out.report.ms = 0.0
+		print("simplified: %d -> %d triangles" % [Build.report(full, parts).triangles, out.report.triangles])
 	var rep: Dictionary = out.report
 	print("union: %d surface(s), %d vertices, %d triangles, %.1f ms" % [rep.surfaces, rep.vertices, rep.triangles, rep.ms])
 	print("attributes: ", rep.attributes)
@@ -50,6 +67,13 @@ func run() -> void:
 	var seams: Dictionary = await Build.seams(root, parts)
 	var loose := seams.keys().filter(func(k): return seams[k] < 1.0)
 	print("seams (mm^3 shared with the part each hangs from): ", seams.keys().map(func(k): return "%s %.0f" % [k, seams[k]]))
+	var clash: Dictionary = await Build.clashes(root, parts)
+	var bad := clash.keys().filter(func(k): return not clash[k].sewn)
+	print("clashes (unsewn parts sharing volume, CSG intersection): ", bad.map(func(k): return "%s %.0f mm^3" % [k, clash[k].mm3]) if not bad.is_empty() else "none")
+	if not bad.is_empty():
+		printerr("parts pass through each other: %s" % ", ".join(bad))
+		quit(1)
+		return
 	if not loose.is_empty():
 		printerr("not sewn: %s share no volume with what they hang from, so they would fall off" % ", ".join(loose))
 		quit(1)

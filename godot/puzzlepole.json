@@ -1,0 +1,16 @@
+{
+ "circumference": 48,
+ "axial": 40,
+ "square_mm": 10.0,
+ "margin_mm": 10.0,
+ "page_mm": [
+  420.0,
+  520.0
+ ],
+ "png_px": [
+  3307,
+  4094
+ ],
+ "start_row": 115,
+ "axial_start_col": 0
+}

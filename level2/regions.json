@@ -1,0 +1,12 @@
+{
+ "thumbnail": "https://media.sketchfab.com/models/4235e7dd9d594857baf0701b767f14a8/thumbnails/be72024ea9bd43718bbd7df775ca486e/2b1fc416595942bbbd7a51d8b6091e75.jpeg",
+ "note": "Boxes (x0, y0, x1, y1) in the 1920 x 1080 thumbnail, each inside one region; placed by eye and checked on regions.png.",
+ "regions": {
+  "bodice": {"parts": ["Bodice", "Peplum"], "boxes": [[874, 350, 920, 580], [956, 350, 990, 580], [830, 600, 900, 640]]},
+  "skirt": {"parts": ["Overskirt"], "boxes": [[840, 680, 1120, 740]]},
+  "hem bands": {"parts": ["Hem1", "Hem2", "Hem3", "Hem4"], "boxes": [[860, 810, 1040, 880]]},
+  "sleeves": {"parts": ["SleeveR", "SleeveL"], "boxes": [[790, 220, 850, 340], [1120, 220, 1200, 350]]},
+  "petticoat": {"parts": ["Petticoat"], "boxes": [[880, 904, 1040, 940]]},
+  "bow": {"parts": ["BowKnot", "BowLoopR", "BowLoopL", "BowTailR", "BowTailL"], "boxes": [[890, 190, 1040, 250]]}
+ }
+}

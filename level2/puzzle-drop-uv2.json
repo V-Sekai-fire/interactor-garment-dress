@@ -1,0 +1,48 @@
+{
+ "lane": "drop-uv2",
+ "corners": 0,
+ "outside": 0,
+ "around": [],
+ "views": {
+  "drop-uv2-0.png": {
+   "corners": 0,
+   "outside the pole": 0,
+   "around": []
+  },
+  "drop-uv2-45.png": {
+   "corners": 0,
+   "outside the pole": 0,
+   "around": []
+  },
+  "drop-uv2-90.png": {
+   "corners": 0,
+   "outside the pole": 0,
+   "around": []
+  },
+  "drop-uv2-135.png": {
+   "corners": 0,
+   "outside the pole": 0,
+   "around": []
+  },
+  "drop-uv2-180.png": {
+   "corners": 0,
+   "outside the pole": 0,
+   "around": []
+  },
+  "drop-uv2-225.png": {
+   "corners": 0,
+   "outside the pole": 0,
+   "around": []
+  },
+  "drop-uv2-270.png": {
+   "corners": 0,
+   "outside the pole": 0,
+   "around": []
+  },
+  "drop-uv2-315.png": {
+   "corners": 0,
+   "outside the pole": 0,
+   "around": []
+  }
+ }
+}

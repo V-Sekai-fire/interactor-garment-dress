@@ -9,8 +9,12 @@ extends RefCounted
 
 const BONES := ["Hips", "Spine", "Chest", "UpperArm.R", "UpperArm.L"]
 const WALL := 2.5 # mm, the cloth's thickness
-const ARM := 22.0 # mm, the radius of the channel cut from shoulder to cuff
-const REST := [Vector3(0, 0.25, 0), Vector3(0, 0.30, 0), Vector3(0, 0.38, 0), Vector3(0.06, 0.418, 0), Vector3(-0.06, 0.418, 0)]
+# The PuzzlePole UV test (puzzle.gd): when set, the body's parts carry the pole's texture coordinates in UV2 instead
+# of their part index: around the body for the pole's circumference, down it for the pole's length.
+static var puzzle := {}
+const BODY := ["Bodice", "Peplum", "Overskirt", "Hem1", "Hem2", "Hem3", "Hem4", "Petticoat"]
+const ARM := 18.0 # mm, the radius of the channel cut along each sleeve
+const REST := [Vector3(0, 0.25, 0), Vector3(0, 0.30, 0), Vector3(0, 0.38, 0), Vector3(0.058, 0.40, 0), Vector3(-0.058, 0.40, 0)]
 
 static func dir() -> String:
 	return ProjectSettings.globalize_path("res://")
@@ -105,10 +109,14 @@ static func part_mesh(index: int, part: Dictionary) -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var colour := Color(part.color)
 	var bone: int = part.get("bone", bone_of(part.name))
+	var on_pole: bool = not puzzle.is_empty() and part.name in BODY
 	for t in tris:
-		for p in ([t[0], t[2], t[1]] if vol > 0.0 else t):
+		var corners: Array = [t[0], t[2], t[1]] if vol > 0.0 else t
+		var pole_uv := pole_uvs(corners) if on_pole else []
+		for k in 3:
+			var p: Array = corners[k]
 			st.set_uv(uv_of(part.uv, p, p.size() > 3))
-			st.set_uv2(Vector2(index, 0))
+			st.set_uv2(pole_uv[k] if on_pole else (Vector2.ZERO if not puzzle.is_empty() else Vector2(index, 0)))
 			st.set_color(colour)
 			st.set_bones(PackedInt32Array([bone, 0, 0, 0]))
 			st.set_weights(PackedFloat32Array([1, 0, 0, 0]))
@@ -129,18 +137,29 @@ static func union(host: Node, parts: Array) -> Dictionary:
 		m.name = parts[i].name
 		m.mesh = part_mesh(i, parts[i])
 		csg.add_child(m)
-	# The arm channels: a solid tube along each arm, inside every sleeve and cuff, subtracted last so the arm can
-	# pass from the body into the sleeve. Its cut faces take the bodice's UVs, colour and bone.
+	# The arm channels: a solid tube along each sleeve's axis (part.arm), from inside the body out past the cuff,
+	# subtracted last so the arm can pass from the body into the sleeve. Its cut faces take the bodice's UVs, colour
+	# and bone.
 	var bodice := parts.map(func(q): return q.name).find("Bodice")
-	for s in [1, -1]:
-		var ring := func(x: float) -> Array:
+	for q in parts:
+		if not q.has("arm") or not q.name.begins_with("Sleeve"):
+			continue
+		var a := Vector3(q.arm[0][0], q.arm[0][1], q.arm[0][2])
+		var b := Vector3(q.arm[1][0], q.arm[1][1], q.arm[1][2])
+		var d := (b - a).normalized()
+		var u := d.cross(Vector3.UP).normalized() if absf(d.y) < 0.9 else Vector3.RIGHT
+		var w := d.cross(u).normalized()
+		var tube_rings := []
+		for t in [-0.5, 1.3]:
+			var c: Vector3 = a + (b - a) * t
 			var pts := []
 			for k in 12:
-				var t := TAU * k / 12
-				pts.append([x, ARM * cos(t), 418.0 + ARM * sin(t)])
-			return pts
-		var tube := {"name": "Arm" + ("R" if s > 0 else "L"), "color": parts[bodice].color, "uv": parts[bodice].uv,
-			"body": true, "rings": [ring.call(s * 40.0), ring.call(s * 135.0)], "bone": 2}
+				var ang := TAU * k / 12
+				var p: Vector3 = c + (u * cos(ang) + w * sin(ang)) * ARM
+				pts.append([p.x, p.y, p.z])
+			tube_rings.append(pts)
+		var tube := {"name": "Arm" + q.name.right(1), "color": parts[bodice].color, "uv": parts[bodice].uv,
+			"body": true, "rings": tube_rings, "bone": 2}
 		var m := CSGMesh3D.new()
 		m.name = tube.name
 		m.mesh = part_mesh(bodice, tube)
@@ -179,8 +198,13 @@ static func report(mesh: ArrayMesh, parts: Array) -> Dictionary:
 	rep.bones = bones.keys()
 	# Wearable: a line up the body's axis and a line out along each arm must cross no triangle.
 	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(verts.size()))
-	var lines := {"Body": [Vector3(0, -0.2, 0), Vector3(0, 0.7, 0)],
-		"Arm R": [Vector3(0, 0.418, 0), Vector3(0.2, 0.418, 0)], "Arm L": [Vector3(0, 0.418, 0), Vector3(-0.2, 0.418, 0)]}
+	var lines := {"Body": [Vector3(0, -0.2, 0), Vector3(0, 0.7, 0)]}
+	for q in parts:
+		if q.has("arm") and q.name.begins_with("Sleeve"):
+			# From the shoulder joint inside the body, out along the sleeve's axis past the cuff.
+			var a := to_godot(q.arm[0])
+			var b := to_godot(q.arm[1])
+			lines["Arm " + q.name.right(1)] = [a - (b - a) * 0.4, a + (b - a) * 1.4]
 	rep.pieces = pieces(verts, idx, arr[Mesh.ARRAY_TEX_UV2], parts)
 	rep.open = {}
 	for name in lines:
@@ -338,4 +362,112 @@ static func seams(host: Node, parts: Array) -> Dictionary:
 				vol += v[idx[t]].dot(v[idx[t + 1]].cross(v[idx[t + 2]]))
 		out[job[0]] = absf(vol) / 6.0 * 1e9
 		job[1].queue_free()
+	return out
+
+# The union, simplified: Manifold's cut seams leave fans of thin triangles on flat cloth. meshoptimizer (Godot's
+# SurfaceTool.generate_lod, attribute seams locked as borders) collapses them while the error stays under
+# `error` of the mesh's size: 0.0025 of the dress's 0.56 m is about 1.4 mm, and deviation.py measures the result
+# (at most 2.5 mm, the cloth's thickness). uncapped = true takes Godot's first LOD level instead, which has no
+# error cap: the planted control, which deviation.py must fail.
+const SIMPLIFY_ERROR := 0.0025
+static func simplify(mesh: ArrayMesh, uncapped := false) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.create_from(mesh, 0)
+	st.index()
+	var arrays := st.commit_to_arrays()
+	if uncapped:
+		var im := ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		im.generate_lods(25.0, 60.0, [])
+		arrays[Mesh.ARRAY_INDEX] = im.get_surface_lod_indices(0, 0)
+	else:
+		var st2 := SurfaceTool.new()
+		st2.create_from_arrays(arrays)
+		arrays[Mesh.ARRAY_INDEX] = st2.generate_lod(SIMPLIFY_ERROR, 3)
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
+
+# Write a mesh's triangles as OBJ (m), for measuring one against another outside Godot.
+static func write_obj(mesh: ArrayMesh, path: String) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	var faces := mesh.get_faces()
+	for v in faces:
+		f.store_line("v %f %f %f" % [v.x, v.y, v.z])
+	for t in range(0, faces.size(), 3):
+		f.store_line("f %d %d %d" % [t + 1, t + 2, t + 3])
+	f.close()
+
+# Shared volume (mm^3) of every pair of parts whose bounds meet, by CSG intersection. A part may share volume only
+# with the part it is sewn to (part.on) or a part sewn to it; any other pair that shares volume passes one through
+# the other. Returns {"A|B": mm^3} for every pair with volume, and which of them are sewn.
+static func clashes(host: Node, parts: Array) -> Dictionary:
+	var meshes := []
+	var boxes := []
+	for i in parts.size():
+		var m := part_mesh(i, parts[i])
+		meshes.append(m)
+		boxes.append(m.get_aabb())
+	var jobs := []
+	for i in parts.size():
+		for j in range(i + 1, parts.size()):
+			if not boxes[i].intersects(boxes[j]):
+				continue
+			var csg := CSGCombiner3D.new()
+			csg.visible = false
+			var a := CSGMesh3D.new()
+			a.mesh = meshes[i]
+			var b := CSGMesh3D.new()
+			b.mesh = meshes[j]
+			b.operation = CSGShape3D.OPERATION_INTERSECTION
+			csg.add_child(a)
+			csg.add_child(b)
+			host.add_child(csg)
+			jobs.append([i, j, csg])
+	await host.get_tree().process_frame
+	await host.get_tree().process_frame
+	var out := {}
+	for job in jobs:
+		var ms: Array = job[2].get_meshes()
+		var vol := 0.0
+		var shared: ArrayMesh = null
+		if ms.size() > 1 and ms[1] != null and ms[1].get_surface_count() > 0:
+			shared = ms[1]
+			var f: PackedVector3Array = ms[1].get_faces()
+			for t in range(0, f.size(), 3):
+				vol += f[t].dot(f[t + 1].cross(f[t + 2]))
+		vol = absf(vol) / 6.0 * 1e9
+		job[2].queue_free()
+		if vol >= 1.0:
+			var a: Dictionary = parts[job[0]]
+			var b: Dictionary = parts[job[1]]
+			var sewn: bool = a.get("on", "") == b.name or b.get("on", "") == a.name
+			out["%s|%s" % [a.name, b.name]] = {"mm3": snappedf(vol, 1), "sewn": sewn, "mesh": shared}
+	return out
+
+# The PuzzlePole texture coordinates of a triangle's corners: the angle around the body's vertical axis picks the
+# pole's row (24 a turn, seamless), the height its column. A triangle across the wrap takes the next turn's rows, which
+# the strip holds (its rows 24 and 25 repeat 0 and 1).
+static func pole_uvs(corners: Array) -> Array:
+	var f := []
+	for p in corners:
+		# 0 at the front, growing towards -x: with the column running down the body this keeps the pattern's
+		# handedness (growing towards +x mirrors it, and a PuzzleBoard does not decode mirrored).
+		var a := atan2(-p[0], -p[1]) / TAU
+		f.append(a - floor(a))
+	var lo: float = f.min()
+	for k in 3:
+		if f[k] - lo > 0.5:
+			f[k] -= 1.0
+	var lo2: float = f.min()
+	if lo2 < 0.0:
+		for k in 3:
+			f[k] += 1.0
+	var out := []
+	for k in 3:
+		var p: Array = corners[k]
+		var row: float = 0.5 + puzzle.circumference * f[k]
+		var col: float = (puzzle.top - p[2]) / puzzle.length * puzzle.axial
+		out.append(Vector2((puzzle.margin_mm + col * puzzle.square_mm) / puzzle.page_mm[0],
+			(puzzle.margin_mm + row * puzzle.square_mm) / puzzle.page_mm[1]))
 	return out

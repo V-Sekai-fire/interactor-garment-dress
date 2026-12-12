@@ -9,7 +9,8 @@ uniform sampler2D tex : source_color, filter_nearest;
 uniform sampler2D tex_linear : filter_nearest; // the planted lane: the same texture read as linear
 uniform bool linear_lane = false;
 uniform vec4 shade_color : source_color = vec4(0.784, 0.706, 0.824, 1.0); // #C8B4D2, as level 1
-uniform int mode = 0;
+uniform sampler2D puzzle_tex : source_color, filter_linear_mipmap;
+uniform int mode = 0; // 5: the PuzzlePole through UV2, unlit; 4: part ID, unlit (red = index * 8 in sRGB), for level 2's region masks
 uniform bool planted = false; // UV moved to each column's middle row: the stripes must go
 uniform vec4 part_colours[12] : source_color;
 
@@ -36,6 +37,15 @@ void fragment() {
 		c = part_colours[int(round(v_bone)) * 2 % 12].rgb;
 	}
 	ALBEDO = c;
+	if (mode == 5) {
+		ALBEDO = vec3(0.0);
+		EMISSION = texture(puzzle_tex, v_uv2).rgb;
+	}
+	if (mode == 4) {
+		float id = round(v_uv2.x) * 8.0 / 255.0;
+		ALBEDO = vec3(0.0);
+		EMISSION = vec3(id <= 0.04045 ? id / 12.92 : pow((id + 0.055) / 1.055, 2.4), 0.0, 0.0);
+	}
 }
 
 void light() {

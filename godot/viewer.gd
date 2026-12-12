@@ -31,6 +31,10 @@ var attr_rows := {}
 var parts_label: Label
 var open_label: Label
 var chart_label: Label
+var xray := false
+var xray_mat: ShaderMaterial
+var overlaps: Node3D
+var overlap_count := [0, 0]
 var below := false
 var status: Label
 var mode_buttons: Array[Button] = []
@@ -124,6 +128,22 @@ func view_panel() -> Control:
 	for i in 12:
 		pc.append(Look.t("PART_MASK_%02d" % (i + 1)))
 	shader_mat.set_shader_parameter("part_colours", pc)
+	# X-ray: the cloth faint and see-through, every part in its own colour, so what is inside shows.
+	xray_mat = ShaderMaterial.new()
+	xray_mat.shader = Shader.new()
+	xray_mat.shader.code = """shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
+uniform vec4 part_colours[12] : source_color;
+varying vec2 v_uv2;
+void vertex() { v_uv2 = UV2; }
+void fragment() {
+	ALBEDO = part_colours[int(round(v_uv2.x)) % 12].rgb;
+	ALPHA = 0.12;
+}"""
+	xray_mat.set_shader_parameter("part_colours", pc)
+	overlaps = Node3D.new()
+	overlaps.visible = false
+	skel.add_child(overlaps)
 	set_texture()
 	status = Label.new()
 	status.text = "Building…"
@@ -188,9 +208,10 @@ func side_panel() -> Control:
 	var toggles := HBoxContainer.new()
 	show.add_child(toggles)
 	planted_button = toggle(toggles, "UV off", func(on): shader_mat.set_shader_parameter("planted", on))
-	pose_button = toggle(toggles, "Arms down", func(on): posed = on; pose())
+	pose_button = toggle(toggles, "Arms", func(on): posed = on; pose())
 	turn_button = toggle(toggles, "Turn", func(on): turn = on)
 	toggle(toggles, "Below", func(on): below = on; place_camera())
+	toggle(toggles, "X-ray", set_xray)
 	turn_button.button_pressed = true
 	set_mode(0)
 	return col
@@ -250,21 +271,28 @@ func watch() -> void:
 	parts = Build.load_parts()
 	var out: Dictionary = await Build.union(root, parts)
 	building = false
+	var full_tris := 0
+	if out.mesh != null:
+		full_tris = out.report.triangles
+		out.mesh = Build.simplify(out.mesh)
+		var ms: float = out.report.ms
+		out.report = Build.report(out.mesh, parts)
+		out.report.ms = ms
 	var rep: Dictionary = out.report
 	if out.mesh == null:
 		status.text = "The union came out empty: a part is not closed · watching dress/dress.json for the next save"
 		status.add_theme_color_override("font_color", Look.c("bad"))
 		return
 	var mesh: ArrayMesh = out.mesh
-	mesh.surface_set_material(0, shader_mat)
+	mesh.surface_set_material(0, xray_mat if xray else shader_mat)
 	mesh_node.mesh = mesh
 	mesh_node.skin = skel.create_skin_from_rest_transforms()
 	pose()
 	set_texture()
 	var err := Build.export_glb(root, mesh, Build.dir() + "dress.glb")
 	big.text = str(rep.triangles)
-	lines[0].text = "%d vertices · %d parts · cloth 2.5 mm, double-sided" % [rep.vertices, parts.size()]
-	lines[1].text = "union %.0f ms · built %s" % [rep.ms, Time.get_time_string_from_system()]
+	lines[0].text = "budget 3,572 · %d parts · cloth 2.5 mm, double-sided" % parts.size()
+	lines[1].text = "union %d triangles, simplified to 1.1 mm · %.0f ms · %s" % [full_tris, rep.ms, Time.get_time_string_from_system()]
 	for a in attr_rows:
 		var n: int = rep.attributes.get(a, 0)
 		attr_rows[a][0].text = "%d" % n
@@ -277,6 +305,9 @@ func watch() -> void:
 	var misses := Build.colour_misses(mesh, parts)
 	var seams: Dictionary = await Build.seams(root, parts)
 	var unsewn := seams.keys().filter(func(k): return seams[k] < 1.0)
+	var clash: Dictionary = await Build.clashes(root, parts)
+	var through := clash.keys().filter(func(k): return not clash[k].sewn)
+	show_overlaps(clash)
 	var loose := []
 	for piece in rep.pieces.slice(1):
 		loose.append_array(piece.parts)
@@ -284,13 +315,15 @@ func watch() -> void:
 		open_label.text = "Closed: %s cross the cloth" % ", ".join(shut)
 	elif not misses.is_empty():
 		open_label.text = "UVs miss the texture on %s" % ", ".join(misses.keys())
+	elif not through.is_empty():
+		open_label.text = "Passing through each other: %s" % ", ".join(through)
 	elif not unsewn.is_empty():
 		open_label.text = "Not sewn, would fall off: %s" % ", ".join(unsewn)
 	elif not welded:
 		open_label.text = "Not welded, %d pieces: %s would fall off" % [rep.pieces.size(), ", ".join(loose)]
 	else:
-		open_label.text = "Wearable, every part sewn, every UV on its colour"
-	open_label.add_theme_color_override("font_color", Look.c("good") if shut.is_empty() and welded and misses.is_empty() and unsewn.is_empty() else Look.c("bad"))
+		open_label.text = "Wearable, sewn, no clashes, every UV on its colour"
+	open_label.add_theme_color_override("font_color", Look.c("good") if shut.is_empty() and welded and misses.is_empty() and unsewn.is_empty() and through.is_empty() else Look.c("bad"))
 	status.remove_theme_color_override("font_color")
 	status.text = "Watching dress/dress.json, a save rebuilds · dress.glb %s · drag to orbit, wheel to zoom" % ("written" if err == OK else "not written: " + error_string(err))
 	if shot != "":
@@ -330,3 +363,34 @@ func read_chart() -> void:
 	var ok: bool = lit <= 2.0 and shade <= 2.0 and rec.lanes[2].mean > 2.0 and rec.lanes[3].mean > 2.0
 	chart_label.text = "Colour checker dE00: lit %.2f · shade %.2f · %s" % [lit, shade, "pass" if ok else "fail"]
 	chart_label.add_theme_color_override("font_color", Look.c("good") if ok else Look.c("bad"))
+
+# X-ray on: the cloth see-through and the CSG overlaps drawn solid on top of it, green where a part is sewn to its
+# parent, red where two parts pass through each other.
+func set_xray(on: bool) -> void:
+	xray = on
+	if mesh_node.mesh != null:
+		mesh_node.mesh.surface_set_material(0, xray_mat if on else shader_mat)
+	overlaps.visible = on
+	if on:
+		status.text = "X-ray: sewn overlaps in green (%d), parts passing through each other in red (%d)" % overlap_count
+	else:
+		status.text = "Watching dress/dress.json, a save rebuilds · drag to orbit, wheel to zoom"
+
+func show_overlaps(clash: Dictionary) -> void:
+	for c in overlaps.get_children():
+		c.queue_free()
+	overlap_count = [0, 0]
+	for k in clash:
+		if clash[k].mesh == null:
+			continue
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.no_depth_test = true
+		m.render_priority = 1
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.albedo_color = Look.c("good") if clash[k].sewn else Look.c("bad")
+		var mi := MeshInstance3D.new()
+		mi.mesh = clash[k].mesh
+		mi.material_override = m
+		overlaps.add_child(mi)
+		overlap_count[0 if clash[k].sewn else 1] += 1

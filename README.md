@@ -1,4 +1,14 @@
-# Spike 6011: a cute dress with lazy-unwrapped UVs (SolidCraft, then Godot CSG)
+# interactor-garment-dress
+
+A low-poly dress built as a wearable, welded, skinned garment in Godot CSG
+(entities-godot `dev/csg-vertex-attributes`, which carries UVs, colour and
+skin weights through the boolean), with every gate checked against a planted
+control. It began as spike 6011 in `V-Sekai-fire/garrison-sandbox-fire`
+(PR 8) and moved here because it is garment tooling, not part of the MMO
+challenge entry; the history was carried over without the reference
+thumbnail, which is fetched at run time and never committed.
+
+## Spike 6011: a cute dress with lazy-unwrapped UVs (SolidCraft, then Godot CSG)
 
 Goal: rebuild the look of MinionsArt's "Cute Dress" (Sketchfab, 2018-04-06,
 3,572 faces, a 64 x 64 texture, "Lazy Unwrapping") as an original Garrison
@@ -7,7 +17,7 @@ one original 64 x 64 texture, all written by SolidCraft to OpenUSD. The
 MinionsArt model is a reference to study, not an input: its files are not
 used.
 
-## What the reference shows
+### What the reference shows
 
 Studied from the Sketchfab Model Inspector (a screencast scrubbed with contact
 sheets, 2026-12-11):
@@ -25,7 +35,7 @@ sheets, 2026-12-11):
   it (its gradient); the skirt's hem crosses the column's striped rows, which
   gives the hem bands.
 
-## Method
+### Method
 
 | Part | SolidCraft |
 | --- | --- |
@@ -77,7 +87,7 @@ shade colour is `shadeColorFactor`, and one white directional light shines.
 The libraries are fetched at a pinned version by the spike's harness, not
 committed.
 
-## Gate (written before the run)
+### Gate (written before the run)
 
 Colour is held to the colour checker rule (the `toon-to-pbr-chart` method):
 nothing is scored against the reference until the renderer passes the chart.
@@ -105,7 +115,7 @@ Level 2, the dress, only after level 1 passes:
 - [ ] Planted lane: the same mesh with the UV rule off (every vertex of a part
   at its column's middle row) must miss the colour target on the hem bands.
 
-## Work
+### Work
 
 - [x] Build `solidcraft-cli` and loft one skirt tier from a script.
 - [x] Script every part but the bows; export.
@@ -115,7 +125,7 @@ Level 2, the dress, only after level 1 passes:
 - [ ] Render the dress with three-vrm's MToon beside the thumbnail and score
   (level 2).
 
-## Level 1 record
+### Level 1 record
 
 Measured on the desk (Fedora, headless Firefox through geckodriver, three.js
 r187, `@pixiv/three-vrm-materials-mtoon` 3.6.1, shade colour `#C8B4D2`,
@@ -139,7 +149,7 @@ Run it again: `npm install` in `chart/` (pinned in `chart/package.json`, not
 committed), then `uvx --with selenium python run_chart.py` with geckodriver on
 `PATH`.
 
-## Result: SolidCraft failed, Godot CSG carries it
+### Result: SolidCraft failed, Godot CSG carries it
 
 The rule (operator, 2026-12-11): unless the modeller itself writes the UVs
 and materials, it fails. SolidCraft failed the spike: its UVs and material
@@ -279,7 +289,7 @@ nix develop "$F" -c godot-host "$G" --path . --script viewer.gd
 `viewer.gd -- --shot out.png` saves the window and checks that no control
 leaves it (`FIT ok` in both schemes; `--observatory` for the dark one).
 
-## Build record
+### Build record
 
 Built on the desk (Fedora, `solidcraft-cli` 0.61.0 from SolidCraft `733da033`,
 release, built in 29 min 35 s), with the files in `dress/`:
